@@ -19,6 +19,14 @@ Vale para qualquer LLM ou agente que trabalhe neste repositório. O `CLAUDE.md` 
 - **Nada importante fica só na conversa.** Ao parar, atualize "Estado atual" abaixo.
 - **Commit e push só quando o dono pedir.** Mensagens no padrão Conventional Commits, em português.
 
+## Entrevista no modo chat (claude.ai)
+
+A entrevista pode acontecer numa conversa do claude.ai, sem acesso à máquina do dono. Nesse caso:
+
+- **Leitura:** este repositório é lido pelo conector do GitHub. Os clones locais citados na spec (seção 9) não estão ao alcance; os repositórios de origem só podem ser lidos pelo conector, se o dono tiver acesso a eles. Não leia `data/` nem `config.local.yaml` do v1 nem por ali.
+- **Registro das decisões:** mantenha na conversa um bloco "Decisões para registrar", atualizado a cada decisão, com o texto exato de cada mudança: o checkbox de "Para validar", a linha da tabela de decisões (seção 1) e o "Estado atual" abaixo. Gravar no repositório pelo conector só acontece se o dono pedir na própria conversa; senão, ele aplica o bloco depois no Claude Code.
+- **O que não dá para fazer no chat:** rodar qualquer coisa na máquina do dono. A medição de memória do item 1 é feita no Claude Code. Enquanto ela não sair, pule o item 1 e comece pelo 2; os itens 2 a 10 não dependem da linguagem.
+
 ## Regras do projeto
 
 - **Idioma:** documentação, commits e conversa em português do Brasil, com acentuação. Código e nomes (campos, enums, arquivos) em inglês, com campos e enums em `snake_case`.
@@ -30,8 +38,8 @@ Vale para qualquer LLM ou agente que trabalhe neste repositório. O `CLAUDE.md` 
 ## Estado atual (24/11/2026)
 
 - Feito: spec com as decisões D1 a D15 e os 21 contratos (F1 a F16, QS, E1, S1 a S3).
-- **A entrevista parou no item 1 de "Para validar", a linguagem do núcleo.** A recomendação é .NET, mas o dono teme o peso do .NET na máquina dele. Combinamos medir antes de decidir: rodar a API do app do Caetano direto (sem Docker e sem ClamAV) e medir a memória no build e com o app no ar. Ainda não foi medido.
-- Depois do item 1, seguir pelos itens 2 a 10, na ordem.
+- **A entrevista parou no item 1 de "Para validar", a linguagem do núcleo.** A recomendação é .NET, e o dono temia o peso dele na máquina. A medição foi feita em 24/11/2026 e está no próprio item; falta a decisão.
+- Os itens 2 a 10 seguem na ordem e podem andar antes do item 1. O item 11 (interface) foi decidido em 24/11/2026: opção C, interface nova (D16).
 - Os cerca de 140 itens de "Para validar" dentro dos contratos só são resolvidos quando cada contrato virar PBI.
 
 ## Pendências fora da spec

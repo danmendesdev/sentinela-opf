@@ -28,7 +28,21 @@ Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a 
   - **A. .NET.** É a stack padrão da companhia e não pede exceção. A parte mais difícil de reescrever, a esteira do Caetano com revisão humana e estado por ticket, já está nela (34 mil linhas, metade de testes). A v1 #20 já previa portar o projeto para .NET.
   - **B. Python.** É onde está o núcleo do v1: o motor de detecções, os riscos e as telas. Usa o suporte secundário da companhia.
   - **Restrição do dono:** a máquina de desenvolvimento tem 7,6 GB de RAM e costuma estar perto do limite. O que pesa no .NET é o build: um `dotnet build` pode passar de 1 a 2 GB, e dá para conter com `-m:1`, sem compilador residente, `dotnet build-server shutdown` no fim e sem IDE. Uma API ASP.NET Core parada ocupa de 100 a 200 MB, como um FastAPI. O app do Caetano pesa por outros motivos: DuckDB (limite de 2 GB), ClamAV (limite de 4 GB) e Docker. Pela arquitetura por contrato, fontes, simuladores e conformidade podem rodar em Python localmente, e só o núcleo seria .NET. A linguagem roda em produção na companhia por anos, então a máquina de hoje pesa no dia a dia, mas não no destino.
-  - **Recomendação:** A, depois de medir. Rodar a API do Caetano direto, sem Docker e sem ClamAV, e medir a memória no build e com o app no ar, com o navegador fechado. A medição ainda não foi feita.
+  - **Medição (24/11/2026):** app do Caetano (commit `3c352b8`, SDK 10.0.201), sem Docker e sem ClamAV, com cada etapa num cgroup limitado a 2 GB e sem swap. Nenhuma etapa bateu o limite. "Pico" é a soma do RSS dos processos.
+
+    | Etapa | Tempo | Pico de RAM |
+    |---|---|---|
+    | `dotnet restore` da API | 21 s | 326 MB |
+    | Build da API, econômico (`-m:1`, `-nodeReuse:false`, `UseSharedCompilation=false`) | 37 s | 553 MB |
+    | Build dos testes, padrão | 18 s | 936 MB, e mais 693 MB de compilador e nós do MSBuild que ficam residentes até `dotnet build-server shutdown` |
+    | Suíte de testes (1.164 testes; 1 falha, `AT075_CodexCatalogAndMediaNeverReadOrContactOpenRouter`, não investigada) | 3 min 49 s | 1,4 GB |
+    | API no ar, parada, banco vazio, fora do container | 90 s | 153 MB |
+    | API no ar pelo `docker compose`, banco vazio | — | 95 MB (web: 10 MB) |
+
+    Para comparar, o v1 em produção local teve pico de 150 MB desde que subiu. O teto da API em uso vem da configuração: DuckDB limitado a 256 MB e heap do .NET a 30% da memória (`DOTNET_GCHeapHardLimitPercent=1E`). No container de 2 GB do compose, isso dá cerca de 600 MB; fora do container, os 30% valem sobre a RAM inteira (2,3 GB nesta máquina), e é preciso fixar um limite absoluto (`DOTNET_GCHeapHardLimit`). Não há medição com volume real: o app não tem modo demonstração, e a massa sintética dos testes tem poucos chamados.
+
+    **Leitura:** na máquina do dono, o .NET pesa no build e nos testes, não no app rodando. Com 4 GB livres tudo cabe; com 2 GB livres, a suíte e as sobras do build ficam no limite. Isso se contorna com build num processo só, sem compilador residente, `dotnet build-server shutdown` no fim e testes num cgroup limitado.
+  - **Recomendação:** A. A medição não encontrou impedimento, desde que a esteira local use os cuidados da leitura acima.
 - [ ] **2. Comunicação entre o núcleo e as implementações.**
   - **A. Processo com JSON no stdin/stdout.** Cada implementação é um executável qualquer, com um manifesto (nome, comando, credenciais de que precisa, o que devolve), que escreve a saída em JSON ou JSONL. É o padrão dos conectores do Singer e do Airbyte. Não precisa de servidor nem de porta, e o núcleo controla quando roda.
   - **B. HTTP.** Cada implementação é um serviço com endpoint. Serve melhor a quem já roda como serviço, mas cada fonte passa a ser um processo vivo a operar.
@@ -57,6 +71,16 @@ Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a 
   - **Recomendação do `F4`:** A. O v1 trata como um coletor só, e o núcleo confere o painel e os CSVs entre si.
 - [ ] **10. Envelope comum de coleta** (`records` e rejeitados). O `F11` definiu um, e os contratos de F12 a F14 o reutilizam.
   - **Recomendação do `F11`:** levar o envelope para o `contracts/README.md`, valendo para todas as fontes, quando o item 2 for decidido.
+- [x] **11. Interface: o que aproveitar de cada app.** A spec só define que a `ui/` consome a API do núcleo. Os dois apps têm públicos diferentes: o do Caetano apoia quem está na sustentação (fila, esteira por etapa, revisão humana, cockpits), e o v1 mostra a aderência ao Manual (veredito, indicadores, riscos, agenda regulatória), uma leitura mais de gestão. Em 24/11/2026 o dono usou o app do Caetano e gostou da organização e da apresentação, em especial destas telas (caminhos em `openfinance-incident-intelligence/apps/web/src/`):
+  - roadmap regulatório: `pages/Regulatory.tsx` e `components/regulatory/ThemeDrawer.tsx` (pelo D14, mostrado na tela; envio só pelo `S3`, por pedido);
+  - configuração: `pages/WorkspaceSettings.tsx` e `pages/SyncIntegrations.tsx`;
+  - login: `components/LoginFlow.tsx` e `pages/login.css` (o login com a credencial da pessoa se relaciona com o item 1 de "Para validar" do `S1`: credencial da pessoa ou processo do núcleo);
+  - base visual: `design-system/theme.tsx` (React, TypeScript, MUI).
+  - **A.** O design system e o shell do app do Caetano (navegação, login, configuração, roadmap) são a base da `ui/`, e as telas do v1 são refeitas nesse padrão.
+  - **B.** O v1 é a base, e as ideias do Caetano entram tela a tela.
+  - **C.** Interface nova, aproveitando ideias dos dois.
+  - **Recomendação:** A. O público principal no primeiro momento é a sustentação, e o app do Caetano já atende esse público. Fica a pergunta de se a visão regulatória precisa de telas próprias para um público executivo ou se é mais uma área para o mesmo público.
+  - **Decisão (24/11/2026): C.** A interface é repensada do zero, para ser o melhor dos dois mundos. As telas citadas acima (roadmap, configuração, login) são referência de ideias, não base obrigatória. O desenho da interface vira uma spec própria.
 
 Cada contrato em `contracts/` tem a própria seção "Para validar", com cerca de 140 itens no total. A maioria depende de dado real ou da integração dentro da companhia. Esses itens são resolvidos quando o contrato vira PBI, e não precisam ser fechados aqui.
 
@@ -83,6 +107,7 @@ Todas registradas em 24/11/2026.
 | D13 | O mapa de domínios (rota → componente → squad e BU) é mantido à mão neste repositório. A integração com o CMDB espera ele ser validado e só acontece se for preciso. | Cadastrar à mão é simples agora. A qualidade do CMDB do Dream Bank ainda não é conhecida. |
 | D14 | Saídas são conectores de saída distintos (issue no GitHub, Azure DevOps, cobrança à Estrutura no SysAid). O roadmap é mostrado na tela, sem envio automático por padrão. | Cada destino tem regras e falhas próprias. Mostrar na tela e mandar só por pedido evita criar item ou cobrança sem uma pessoa decidir. |
 | D15 | As fontes da v1 #65 (tags do app e jornadas) e #66 (resources e consentimentos) entram no catálogo como planejadas. O Backoffice fica fora até virar trabalho. | Como o catálogo é fechado, listar as duas deixa registrado que já estão aprovadas como fonte; o contrato espera o pré-requisito. O Backoffice ainda não tem definição. |
+| D16 | A interface é nova, repensada para ser o melhor dos dois apps. As telas do app do Caetano de que o dono gostou (roadmap, configuração, login) e as visões regulatórias do v1 são referência, não base. | O app do Caetano apoia a sustentação, e o v1 mostra a aderência ao Manual; nenhum dos dois cobre o outro público. Tomar um como base levaria junto as limitações dele. |
 
 ## 2. Peças do sistema
 
@@ -212,5 +237,6 @@ Problemas encontrados ao escrever os contratos, para levar ao Caetano. Nenhum fo
 | A3 | O roadmap é enviado ao Azure DevOps por agenda (`SyncAzure` a cada `VstsIntervalMinutes`), e cria work items para as ações que ainda não têm. | Contraria o D14. O `S3` usa `trigger=user` como padrão. | `S3`, divergência 1 |
 | A4 | Sem a tag `<time>`, a data de envio do índice de informes é lida com a cultura `en-US`. | `08/11/2021` vira 11 de agosto, e `13/11/2021` não é lida. | `F8`, item 4 de "Para validar" |
 | A5 | A URL do informe é guardada com a query, e o `e=` do Mailchimp identifica quem recebeu o e-mail. | Dado pessoal guardado. | `F8`, item 3 de "Para validar" |
+| A6 | Com o captcha da tela de login ativo, o SysAid responde ao `POST /api/v1/login` com HTTP 500 e `{"message":"Wrong captcha"}`. O app trata qualquer status inesperado como `REMOTE_UNAVAILABLE` (HTTP 503) e descarta o corpo. | A pessoa vê "Service Desk indisponível", tenta de novo, e cada tentativa mantém o captcha. Visto em 24/11/2026; destravou com um login pelo site, resolvendo o captcha. O `F1` precisa de um erro próprio para isso (`CAPTCHA_REQUIRED`), sem nova tentativa automática. | este achado; `F1`, armadilhas |
 
 Também vale perguntar a ele se já viu, no tenant, o log da FVP chegar por link em vez de zip (Informa 964). O v1 ainda não conferiu isso com um chamado real, e, se for o caso, os chamados FVP novos estão virando "chamado sem log" no v1.
