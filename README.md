@@ -4,4 +4,4 @@ Monitor de aderência regulatória do Dream Bank ao Open Finance Brasil. Este re
 
 O sistema é definido por contratos: o catálogo fechado de fontes, o contrato de cada uma e a suíte de conformidade que verifica qualquer implementação. A linguagem do código é um detalhe trocável.
 
-Por enquanto, o repositório tem só a spec: [docs/spec.md](docs/spec.md).
+Por enquanto, o repositório tem só a spec: [docs/spec.md](docs/spec.md) e os contratos em [contracts/](contracts/). Quem for continuar o trabalho, pessoa ou agente, começa pelo [AGENTS.md](AGENTS.md).

@@ -22,16 +22,41 @@ Na companhia, os dois viram um repositório só. A stack padrão lá é .NET, co
 
 ## Para validar
 
-- [ ] Linguagem do núcleo.
-- [ ] Forma de comunicação entre o núcleo e as implementações (processo com stdin/stdout ou HTTP).
-- [ ] Onde ficam a esteira do Caetano (triagem, JEV, agrupamento) e a revisão humana: enriquecedores orquestrados pelo núcleo ou outro desenho.
-- [ ] O contrato `Chamado` grava o texto completo e as pessoas, como o v1 faz desde a #54, ou redige a PII antes de gravar, como faz o app do Caetano?
-- [ ] IA externa (OpenRouter, Codex, JEV) com dado real do Dream Bank: aval de compliance.
-- [ ] Granularidade do Dynatrace: só o diário, ou também o intraday (v1 #64). Recomendação do `F12`: os dois no mesmo contrato, com o intraday como operação planejada.
-- [ ] Separar o guia de UX do catálogo de APIs numa fonte própria (F17). Ver o `F10`.
-- [ ] Prévia do mês do veredito: ela depende de painéis que não estão no catálogo (Monitoramento Preventivo, [BSC] Resiliência de APIs, [BSC] Produtos, desconformidades e planos). Entram como fontes novas? Ver o `F6`.
-- [ ] Reportes da PCM: os CSVs de chamado ficam como segunda operação do `F4` ou viram fonte própria?
-- [ ] Envelope comum de coleta (`records` e rejeitados): o `F11` definiu um, e os contratos de F12 a F14 o reutilizam. Ele passa a valer para todas as fontes, pelo `contracts/README.md`?
+Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a recomendação; a decisão é registrada aqui, com a data, e entra na tabela da seção 1.
+
+- [ ] **1. Linguagem do núcleo.** As implementações das fontes podem ser em qualquer linguagem, mas o núcleo é um só: traduz o dado em incidente, problema e risco, aplica as políticas, guarda o banco e expõe a API.
+  - **A. .NET.** É a stack padrão da companhia e não pede exceção. A parte mais difícil de reescrever, a esteira do Caetano com revisão humana e estado por ticket, já está nela (34 mil linhas, metade de testes). A v1 #20 já previa portar o projeto para .NET.
+  - **B. Python.** É onde está o núcleo do v1: o motor de detecções, os riscos e as telas. Usa o suporte secundário da companhia.
+  - **Restrição do dono:** a máquina de desenvolvimento tem 7,6 GB de RAM e costuma estar perto do limite. O que pesa no .NET é o build: um `dotnet build` pode passar de 1 a 2 GB, e dá para conter com `-m:1`, sem compilador residente, `dotnet build-server shutdown` no fim e sem IDE. Uma API ASP.NET Core parada ocupa de 100 a 200 MB, como um FastAPI. O app do Caetano pesa por outros motivos: DuckDB (limite de 2 GB), ClamAV (limite de 4 GB) e Docker. Pela arquitetura por contrato, fontes, simuladores e conformidade podem rodar em Python localmente, e só o núcleo seria .NET. A linguagem roda em produção na companhia por anos, então a máquina de hoje pesa no dia a dia, mas não no destino.
+  - **Recomendação:** A, depois de medir. Rodar a API do Caetano direto, sem Docker e sem ClamAV, e medir a memória no build e com o app no ar, com o navegador fechado. A medição ainda não foi feita.
+- [ ] **2. Comunicação entre o núcleo e as implementações.**
+  - **A. Processo com JSON no stdin/stdout.** Cada implementação é um executável qualquer, com um manifesto (nome, comando, credenciais de que precisa, o que devolve), que escreve a saída em JSON ou JSONL. É o padrão dos conectores do Singer e do Airbyte. Não precisa de servidor nem de porta, e o núcleo controla quando roda.
+  - **B. HTTP.** Cada implementação é um serviço com endpoint. Serve melhor a quem já roda como serviço, mas cada fonte passa a ser um processo vivo a operar.
+  - **Recomendação:** A. Com ela decidida, o envelope do item 10 entra no `contracts/README.md`.
+- [ ] **3. Onde ficam a esteira do Caetano (triagem por IA, JEV, agrupamento) e a revisão humana.**
+  - **A. Enriquecedores orquestrados pelo núcleo.** Um enriquecedor recebe um dado e devolve uma decisão com confiança (problema, origem, produto, item do Manual). A regra por texto do v1 e a triagem com IA e JEV do Caetano viram enriquecedores do mesmo tipo. O núcleo aplica a política de aceite (por exemplo, `jev-quality-1`: probabilidade de pelo menos 85% e 20 pontos de vantagem; abaixo disso, revisão humana) e é o dono da revisão humana e da fila a triar.
+  - **B. A esteira inteira dentro do núcleo,** como no app do Caetano hoje.
+  - **Anti-pitch da A:** a esteira não é só um coletor. Tem estado por ticket, travas de revisão e reprocessamento, e o núcleo precisa orquestrar essas etapas; é a parte que mais custa redesenhar.
+  - **Recomendação:** A, com o núcleo orquestrando as etapas e guardando o estado.
+- [ ] **4. Texto e pessoas do `Chamado`.** O v1 grava título, descrição, solução e pessoas desde a #54, porque roda dentro do Dream Bank. O app do Caetano redige a PII antes de gravar e nunca manda pessoa para a IA.
+  - **A.** Sempre o texto completo. **B.** Sempre redigido. **C.** O contrato oferece `text_policy` (`full`, `redacted`, `none`), e o núcleo configura por ambiente.
+  - **Recomendação:** C, com `redacted` como padrão e `full` só dentro do Dream Bank. O `F1` já está escrito assim (item 1 de "Para validar").
+- [ ] **5. IA externa com dado real do Dream Bank.** No app do Caetano, a IA não é local: o OpenRouter (padrão na triagem e no agrupamento) e o Codex (alternativa de desenvolvimento, com modelo da OpenAI) mandam o texto do chamado para fora, e o JEV é um serviço externo da TypeSafe (`POST https://api.typesafe.ai/v1/systemone`), sem opção local. Os gates `GATE-JEV` e `GATE-SECURITY` dele estão abertos, e a v1 #21 já manda conferir as regras de LLM do Dream Bank.
+  - **A.** Liberar com o aval de compliance. **B.** Só IA aprovada pela companhia. **C.** Sem IA com dado real; só regras e revisão humana.
+  - **Recomendação:** não é decisão técnica. Levar a compliance antes de produção; até lá, IA só com dado fictício, e a esteira precisa funcionar na opção C.
+- [ ] **6. Granularidade do Dynatrace:** só o diário, ou também o intraday (v1 #64)?
+  - **Recomendação do `F12`:** os dois no mesmo contrato, com o intraday como operação planejada, fora da conformidade até existirem o acesso à API e a decisão de compliance sobre o token.
+- [ ] **7. Separar o guia de UX do catálogo de APIs numa fonte própria (F17).**
+  - **A.** Um contrato só, como está no catálogo. **B.** Dois: o `F10` fica com o catálogo de APIs e o guia de UX vira F17.
+  - **Recomendação do `F10`:** B. O v1 já os trata como dois coletores, com parâmetros, saídas, vigilância e conformidade independentes. O custo é uma linha a mais no catálogo.
+- [ ] **8. Fontes da prévia do mês do veredito.** A prévia é regra do núcleo (D3), mas depende de painéis que não estão no catálogo: Monitoramento Preventivo, [BSC] Resiliência de APIs, [BSC] Produtos, desconformidades por item e planos.
+  - **A.** Uma fonte por painel. **B.** Um contrato só, "painéis de prévia". **C.** Sem prévia, só o veredito oficial.
+  - **Recomendação do `F6`:** A, porque cada painel tem colunas e armadilhas próprias, e a regra que os junta é do núcleo.
+- [ ] **9. CSVs de chamado da PCM.** Chegam por anexo do Service Desk, como o MQD.
+  - **A.** Segunda operação do `F4`. **B.** Fonte própria. **C.** O `F3` absorve.
+  - **Recomendação do `F4`:** A. O v1 trata como um coletor só, e o núcleo confere o painel e os CSVs entre si.
+- [ ] **10. Envelope comum de coleta** (`records` e rejeitados). O `F11` definiu um, e os contratos de F12 a F14 o reutilizam.
+  - **Recomendação do `F11`:** levar o envelope para o `contracts/README.md`, valendo para todas as fontes, quando o item 2 for decidido.
 
 Cada contrato em `contracts/` tem a própria seção "Para validar", com cerca de 140 itens no total. A maioria depende de dado real ou da integração dentro da companhia. Esses itens são resolvidos quando o contrato vira PBI, e não precisam ser fechados aqui.
 
@@ -41,23 +66,23 @@ Cada contrato em `contracts/` tem a própria seção "Para validar", com cerca d
 
 Todas registradas em 24/11/2026.
 
-| # | Decisão |
-|---|---|
-| D1 | Repositório único. O v1 foi renomeado para `sentinela-opf-v1`, e este repositório começa pela spec. O código dos dois projetos entra contrato por contrato. |
-| D2 | Catálogo fechado de fontes. Uma fonte nova exige mudar o catálogo neste repositório. |
-| D3 | A implementação de uma fonte devolve o dado da fonte, tipado. Não devolve detecção nem problema. |
-| D4 | Todo coletor é verificável: o núcleo tem uma suíte de conformidade por fonte, com cenários de dado fictício e saída esperada. |
-| D5 | A verificação tem dois níveis: homologação e vigilância em produção (seção 4). |
-| D6 | O anexo é atributo do `Chamado`. Baixar o conteúdo é uma segunda operação do mesmo contrato. |
-| D7 | FVP e MQD guardam o resultado tipado, não o arquivo. Para os anexos que ficam no Service Desk, guardamos só a referência. |
-| D8 | Exceção ao D7: o log da FVP que chega por link é guardado, porque o link expira em 15 dias (Informa nº 964) e o log serve de evidência para contestar o Service Desk. |
-| D9 | Retenção do log da FVP: enquanto o chamado estiver aberto e por mais 12 meses depois do encerramento. |
-| D10 | Contrato "repositório de evidências". Por enquanto a implementação é uma pasta em disco, que também serve ao desenvolvimento e à homologação. Depois passa a ser o armazenamento de objetos da companhia, sem mudar o sistema. |
-| D11 | As fontes internas (CMDB, Dynatrace, ServiceNow, Archer) são integradas dentro da companhia. Fora dela, existe só o coletor simulado de cada uma. |
-| D12 | Os itens do Manual de Monitoramento (2.1, 2.2…) são diretriz do regulador, versionada neste repositório. Não são fonte e não podem ser importados. |
-| D13 | O mapa de domínios (rota → componente → squad e BU) é mantido à mão neste repositório. A integração com o CMDB espera ele ser validado e só acontece se for preciso. |
-| D14 | Saídas são conectores de saída distintos (issue no GitHub, Azure DevOps, cobrança à Estrutura no SysAid). O roadmap é mostrado na tela, sem envio automático por padrão. |
-| D15 | As fontes da v1 #65 (tags do app e jornadas) e #66 (resources e consentimentos) entram no catálogo como planejadas. O Backoffice fica fora até virar trabalho. |
+| # | Decisão | Por quê |
+|---|---|---|
+| D1 | Repositório único. O v1 foi renomeado para `sentinela-opf-v1`, e este repositório começa pela spec. O código dos dois projetos entra contrato por contrato. | A companhia vai ter um código só. Renomear o v1 deixa o nome "Sentinela OPF" para o produto definitivo, que começa limpo pelos contratos; os dois projetos entram em pé de igualdade, e o v1 segue no ar como referência e fonte de massa de teste. |
+| D2 | Catálogo fechado de fontes. Uma fonte nova exige mudar o catálogo neste repositório. | O núcleo não pode confiar em coletor que ninguém conhece. Cada fonte passa por uma decisão no repositório antes de existir; a parte agnóstica de linguagem fica na implementação, não no catálogo. |
+| D3 | A implementação de uma fonte devolve o dado da fonte, tipado. Não devolve detecção nem problema. | Toda regra de negócio fica num lugar só, e a implementação fica simples de refazer em qualquer linguagem. Se ela devolvesse a detecção pronta, reescrever exigiria reescrever a regra junto. |
+| D4 | Todo coletor é verificável: o núcleo tem uma suíte de conformidade por fonte, com cenários de dado fictício e saída esperada. | Fazer e refazer é sobretudo testar. A suíte diz se uma implementação nova, de qualquer linguagem, é confiável. O que fica caro de refazer é o conhecimento da fonte, que precisa estar no contrato e nos cenários, não só no código. |
+| D5 | A verificação tem dois níveis: homologação e vigilância em produção (seção 4). | A homologação só prova o que já se sabe da fonte. Quando a FVP trocou o zip por link (Informa 964), o coletor continuaria passando nos cenários e quebraria com o dado real. A vigilância pega essa quebra, e o caso real reprovado vira cenário novo. |
+| D6 | O anexo é atributo do `Chamado`. Baixar o conteúdo é uma segunda operação do mesmo contrato. | O anexo pertence ao chamado. O download é separado porque o arquivo é pesado, passa por antivírus e só é baixado quando um interpretador precisa dele. |
+| D7 | FVP e MQD guardam o resultado tipado, não o arquivo. Para os anexos que ficam no Service Desk, guardamos só a referência. | O zip ou o link, por si só, não diz nada; o que importa é o resultado. O original fica no Service Desk, então não precisa ser replicado. |
+| D8 | O log da FVP que chega por link é guardado. Exceção ao D7. | O link expira em 15 dias (Informa nº 964), e depois disso nem o Service Desk tem o log. Ele serve de evidência para contestar o Service Desk. |
+| D9 | Retenção do log da FVP: enquanto o chamado estiver aberto e por mais 12 meses depois do encerramento. | Cobre a contestação e as reaberturas, e o arquivo sai sozinho depois. Se compliance definir um prazo de guarda de evidências do Dream Bank, ele prevalece. |
+| D10 | Contrato "repositório de evidências". Por enquanto a implementação é uma pasta em disco, que também serve ao desenvolvimento e à homologação. Depois passa a ser o armazenamento de objetos da companhia, sem mudar o sistema. | O arquivo é evidência: não pode se perder, nem ser alterado, e tem de sair no prazo. A pasta em disco é mais simples agora; o contrato permite trocar pela implementação definitiva sem mudar o sistema. |
+| D11 | As fontes internas (CMDB, Dynatrace, ServiceNow, Archer) são integradas dentro da companhia. Fora dela, existe só o coletor simulado de cada uma. | Dentro da companhia, essas fontes são integradas de verdade; o "export em CSV" era o jeito provisório do v1. Fora dela, o simulador permite desenvolver e homologar, e os CSVs atuais podem virar massa de teste. |
+| D12 | Os itens do Manual de Monitoramento (2.1, 2.2…) são diretriz do regulador, versionada neste repositório. Não são fonte e não podem ser importados. | São diretriz do regulador, mudam só com uma versão nova do Manual e não são dado do Dream Bank. |
+| D13 | O mapa de domínios (rota → componente → squad e BU) é mantido à mão neste repositório. A integração com o CMDB espera ele ser validado e só acontece se for preciso. | Cadastrar à mão é simples agora. A qualidade do CMDB do Dream Bank ainda não é conhecida. |
+| D14 | Saídas são conectores de saída distintos (issue no GitHub, Azure DevOps, cobrança à Estrutura no SysAid). O roadmap é mostrado na tela, sem envio automático por padrão. | Cada destino tem regras e falhas próprias. Mostrar na tela e mandar só por pedido evita criar item ou cobrança sem uma pessoa decidir. |
+| D15 | As fontes da v1 #65 (tags do app e jornadas) e #66 (resources e consentimentos) entram no catálogo como planejadas. O Backoffice fica fora até virar trabalho. | Como o catálogo é fechado, listar as duas deixa registrado que já estão aprovadas como fonte; o contrato espera o pré-requisito. O Backoffice ainda não tem definição. |
 
 ## 2. Peças do sistema
 
@@ -169,6 +194,23 @@ No QuickSight, uma única implementação de "obter" exporta os painéis, e cada
 - A camada analítica (v1 #67).
 
 ## 9. Referências
-- Análise dos dois repositórios: https://claude.ai/artifact/VaZie7iztbTgPMf1WKv2Zb. É de 23/11/2026, e a recomendação de manter dois apps separados foi substituída pelo D1.
-- v1: `docs/arquitetura.md` e as issues #20, #54, #64 a #67.
-- App do Caetano: `contracts/`, ADRs 0021, 0028, 0036, 0040, 0044 e 0045, `docs/estado-atual.md`.
+
+Os contratos citam arquivos destes repositórios pelo caminho relativo à raiz de cada um:
+
+- **v1:** `danmendesdev/sentinela-opf-v1`, clonado em `~/dev/xpinc/sentinela-opf-v1`. Ver `docs/arquitetura.md` e as issues #20, #54 e #64 a #67. Não ler `data/` nem `config.local.yaml`: têm dados reais.
+- **App do Caetano:** `caetanopsn/openfinance-incident-intelligence`, clonado em `~/dev/xpinc/openfinance-incident-intelligence`. Ver `contracts/`, as ADRs 0021, 0028, 0036, 0040, 0044 e 0045 e o `docs/estado-atual.md`.
+- **Análise dos dois repositórios** (23/11/2026): https://claude.ai/artifact/VaZie7iztbTgPMf1WKv2Zb. Só abre com o login do dono. Está desatualizada: recomenda manter dois apps separados, o que o D1 substituiu, e diz que a v1 #59 não existe, mas ela já foi feita. O que vale dela está nesta spec e nos contratos.
+
+## 10. Achados no app do Caetano
+
+Problemas encontrados ao escrever os contratos, para levar ao Caetano. Nenhum foi conferido rodando o app dele; vêm da leitura do código e dos documentos.
+
+| # | Achado | Efeito | Onde está |
+|---|---|---|---|
+| A1 | A listagem do SysAid usa o filtro incremental por `update_time` (ADR-0028, marcado como UNVERIFIED). O v1 conferiu na instalação real, em 17/11/2026, que o filtro não funciona. | Pode estar perdendo chamados. | `F1`, armadilha 1 e item 5 de "Para validar" |
+| A2 | Na cobrança à Estrutura, um 5xx ou 408 depois do POST vira `REMOTE_UNAVAILABLE`, e a pessoa pode tentar de novo. | O chamado pode ter sido criado; a segunda tentativa duplica a cobrança. O `S1` propõe `unknown_outcome`. | `S1`, item 4 de "Para validar" |
+| A3 | O roadmap é enviado ao Azure DevOps por agenda (`SyncAzure` a cada `VstsIntervalMinutes`), e cria work items para as ações que ainda não têm. | Contraria o D14. O `S3` usa `trigger=user` como padrão. | `S3`, divergência 1 |
+| A4 | Sem a tag `<time>`, a data de envio do índice de informes é lida com a cultura `en-US`. | `08/11/2021` vira 11 de agosto, e `13/11/2021` não é lida. | `F8`, item 4 de "Para validar" |
+| A5 | A URL do informe é guardada com a query, e o `e=` do Mailchimp identifica quem recebeu o e-mail. | Dado pessoal guardado. | `F8`, item 3 de "Para validar" |
+
+Também vale perguntar a ele se já viu, no tenant, o log da FVP chegar por link em vez de zip (Informa 964). O v1 ainda não conferiu isso com um chamado real, e, se for o caso, os chamados FVP novos estão virando "chamado sem log" no v1.
