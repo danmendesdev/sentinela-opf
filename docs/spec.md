@@ -27,7 +27,13 @@ Na companhia, os dois viram um repositório só. A stack padrão lá é .NET, co
 - [ ] Onde ficam a esteira do Caetano (triagem, JEV, agrupamento) e a revisão humana: enriquecedores orquestrados pelo núcleo ou outro desenho.
 - [ ] O contrato `Chamado` grava o texto completo e as pessoas, como o v1 faz desde a #54, ou redige a PII antes de gravar, como faz o app do Caetano?
 - [ ] IA externa (OpenRouter, Codex, JEV) com dado real do Dream Bank: aval de compliance.
-- [ ] Granularidade do Dynatrace: só o diário, ou também o intraday (v1 #64).
+- [ ] Granularidade do Dynatrace: só o diário, ou também o intraday (v1 #64). Recomendação do `F12`: os dois no mesmo contrato, com o intraday como operação planejada.
+- [ ] Separar o guia de UX do catálogo de APIs numa fonte própria (F17). Ver o `F10`.
+- [ ] Prévia do mês do veredito: ela depende de painéis que não estão no catálogo (Monitoramento Preventivo, [BSC] Resiliência de APIs, [BSC] Produtos, desconformidades e planos). Entram como fontes novas? Ver o `F6`.
+- [ ] Reportes da PCM: os CSVs de chamado ficam como segunda operação do `F4` ou viram fonte própria?
+- [ ] Envelope comum de coleta (`records` e rejeitados): o `F11` definiu um, e os contratos de F12 a F14 o reutilizam. Ele passa a valer para todas as fontes, pelo `contracts/README.md`?
+
+Cada contrato em `contracts/` tem a própria seção "Para validar", com cerca de 140 itens no total. A maioria depende de dado real ou da integração dentro da companhia. Esses itens são resolvidos quando o contrato vira PBI, e não precisam ser fechados aqui.
 
 ---
 
@@ -72,6 +78,8 @@ Essa estrutura de pastas é uma proposta e muda conforme os itens em aberto. As 
 - **Conector de saída:** recebe do núcleo um pedido tipado (abrir issue, cobrar a Estrutura) e devolve o resultado.
 
 ## 3. O contrato de uma fonte
+
+Os contratos ficam em `contracts/`, um arquivo por fonte, mais o "obter" do QuickSight (`QS`), o repositório de evidências (`E1`) e os conectores de saída (`S1` a `S3`). O modelo e as convenções estão em `contracts/README.md`. Os nomes de campos e enums são em inglês `snake_case`.
 
 Cada fonte do catálogo tem um contrato com:
 
@@ -151,9 +159,9 @@ No QuickSight, uma única implementação de "obter" exporta os painéis, e cada
 
 | Saída | Situação |
 |---|---|
-| Cobrança à Estrutura no SysAid (hoje, a ADR-0044 do app do Caetano) | a especificar |
-| Issue no GitHub | a especificar |
-| Item no Azure DevOps | a especificar |
+| Cobrança à Estrutura no SysAid (`S1`; hoje, a ADR-0044 do app do Caetano) | contrato escrito |
+| Issue no GitHub (`S2`) | contrato escrito, todo como proposta |
+| Item no Azure DevOps (`S3`) | contrato escrito |
 
 ## 8. Fora do escopo desta spec
 - Escrever o código. Cada contrato vira um PBI depois de aprovado.
