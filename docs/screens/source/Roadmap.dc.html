@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sentinela OPF · Roadmap regulatório</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#163A9E}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip-ok{background:#E3F4EA;color:#146C3E}
+.chip-atencao{background:#FFF1DB;color:#8A4B00}
+.chip-risco{background:#FDE7E5;color:#A3221A}
+.chip-info{background:#E6EEFF;color:#1F4FD1}
+.chip-neutro{background:#EEF1F5;color:#3D4757}
+.bar{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.bar-ok{background:#D5EFDF;color:#0F5530}
+.bar-info{background:#D6E2FF;color:#163A9E}
+.bar-risco{background:#F9CFCB;color:#7F1A13}
+.bar-neutro{background:#E3E8EF;color:#3D4757}
+.bar-atencao{background:#FFE4B8;color:#6B3A00}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #101828">
+<div style="flex: 1 1 248px; background: #0E1A2B">
+<dc-import name="Sidebar" active="roadmap" hint-size="100%,960px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Roadmap regulatório</h1>
+<p style="margin: 0; font-size: 14px; color: #4A5568">12 temas ativos · fontes: informes, guia de UX, catálogo de APIs e certificações</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div role="tablist" aria-label="Visões do roadmap" style="display: flex; padding: 4px; gap: 4px; background: #E3E8EF; border-radius: 10px">
+<button type="button" role="tab" aria-selected="true" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #101828; cursor: pointer">Timeline</button>
+<button type="button" role="tab" aria-selected="false" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer">Temas</button>
+<button type="button" role="tab" aria-selected="false" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #344054; cursor: pointer">Revisão pendente (3)</button>
+</div>
+<button type="button" style="height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Novo tema</button>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Timeline" style="flex: 3 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; overflow-x: auto">
+<div style="min-width: 600px; display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #E3E8EF">
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-transform: uppercase; letter-spacing: 0.04em">Tema</span>
+<span style="font-size: 12px; font-weight: 700; color: #1F4FD1; text-align: center">nov · hoje</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">dez</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">jan</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">fev</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">mar</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">abr</span>
+</div>
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="9">
+<div style="min-width: 600px; display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid #F1F3F7; background: {{t.rowBg}}">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-left: 6px"><span style="font-size: 13px; font-weight: 600">{{t.name}}</span><span style="font-size: 12px; color: #4A5568">{{t.kind}}</span></span>
+<div style="grid-column: {{t.span}}" class="bar bar-{{t.tone}}">{{t.label}}</div>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; padding-top: 10px; font-size: 12px; color: #4A5568">
+<span style="display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #F9CFCB"></span>Em risco</span>
+<span style="display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #FFE4B8"></span>Atenção</span>
+<span style="display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #D6E2FF"></span>Em andamento</span>
+<span style="display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #E3E8EF"></span>Planejado</span>
+<span style="display: flex; gap: 6px; align-items: center"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: #D5EFDF"></span>Concluído</span>
+</div>
+</section>
+
+<aside aria-label="Tema selecionado" style="flex: 2 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #4A5568">Informe 1012 · publicado em 02/10/2026</span>
+<h2 style="margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700">Consentimentos v3.3: renovação e revogação pela iniciadora</h2>
+</div>
+<button type="button" aria-label="Fechar tema" style="flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; color: #344054; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip chip-risco">Em risco · D-6</span><span class="chip chip-neutro">Adequação obrigatória</span><span class="chip chip-neutro">Contas, Crédito</span></div>
+<dl style="margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 10px 12px; font-size: 13px; line-height: 1.45">
+<dt style="color: #4A5568">Tipo de informe</dt><dd style="margin: 0; font-weight: 500">Alteração de especificação</dd>
+<dt style="color: #4A5568">Vigência jurídica</dt><dd style="margin: 0; font-weight: 500">30/11/2026</dd>
+<dt style="color: #4A5568">Aplicabilidade</dt><dd style="margin: 0; font-weight: 500">Transmissora e receptora</dd>
+<dt style="color: #4A5568">Produtos e processos</dt><dd style="margin: 0; font-weight: 500">Consentimento de dados, renovação sem redirecionamento</dd>
+<dt style="color: #4A5568">Papéis afetados</dt><dd style="margin: 0; font-weight: 500">Squad Consentimentos, Arquitetura, Jurídico</dd>
+<dt style="color: #4A5568">Responsável pela ação</dt><dd style="margin: 0; font-weight: 500">Squad Consentimentos</dd>
+</dl>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 700">Próximos marcos</h3>
+<sc-for list="{{milestones}}" as="m" hint-placeholder-count="5">
+<div style="display: flex; gap: 10px; align-items: center">
+<span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{m.ring}}; background: {{m.fill}}; flex: 0 0 18px; box-sizing: border-box"></span>
+<span style="flex: 1 1 auto; font-size: 13px">{{m.name}}</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568">{{m.date}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #F4F6F9; border-radius: 10px">
+<span style="font-size: 13px; font-weight: 700">Análise das obrigações</span>
+<span style="font-size: 13px; line-height: 1.5; color: #344054">3 obrigações extraídas do informe; 1 ainda sem dono. Revisada por uma pessoa em 03/10.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="flex: 1 1 160px; height: 44px; border: 0; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Adicionar ação</button>
+<button type="button" style="flex: 1 1 160px; height: 44px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; color: #101828; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Abrir issue</button>
+</div>
+</aside>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { name: 'Consentimentos v3.3', kind: 'Informe 1012', span: '2 / 3', label: '30/11', tone: 'risco', rowBg: '#F5F8FF' },
+        { name: 'Pagamento automático', kind: 'Guia de UX', span: '2 / 4', label: 'nova jornada', tone: 'info', rowBg: 'transparent' },
+        { name: 'Certificação FVP Pagamentos', kind: 'Certificação', span: '3 / 5', label: 'renovação', tone: 'neutro', rowBg: 'transparent' },
+        { name: 'MQD fase 2', kind: 'Qualidade do dado', span: '3 / 6', label: 'campos novos', tone: 'neutro', rowBg: 'transparent' },
+        { name: 'Contrato de empréstimos v2.5', kind: 'Catálogo de APIs', span: '2 / 3', label: 'concluído', tone: 'ok', rowBg: 'transparent' },
+        { name: 'Regras de parcelamento', kind: 'Informe 1009', span: '2 / 4', label: 'revisão de negócio', tone: 'atencao', rowBg: 'transparent' },
+        { name: 'Portabilidade de crédito v1.4', kind: 'Catálogo de APIs', span: '4 / 7', label: 'planejado', tone: 'neutro', rowBg: 'transparent' },
+        { name: 'Métrica de latência por rota', kind: 'Manual de Monitoramento', span: '5 / 8', label: 'planejado', tone: 'neutro', rowBg: 'transparent' },
+        { name: 'Diretório: novos papéis', kind: 'Informe 1015', span: '6 / 8', label: 'planejado', tone: 'neutro', rowBg: 'transparent' }
+      ],
+      milestones: [
+        { name: 'Análise do informe', date: '03/10', ring: '#1F8A50', fill: '#1F8A50' },
+        { name: 'Desenho da solução aprovado', date: '20/10', ring: '#1F8A50', fill: '#1F8A50' },
+        { name: 'Implementação em homologação', date: '25/11', ring: '#D97A00', fill: '#FFFFFF' },
+        { name: 'Teste de conformidade', date: '27/11', ring: '#98A2B3', fill: '#FFFFFF' },
+        { name: 'Produção', date: '30/11', ring: '#98A2B3', fill: '#FFFFFF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

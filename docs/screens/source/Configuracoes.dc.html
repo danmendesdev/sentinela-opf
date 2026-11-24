@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sentinela OPF · Configurações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#163A9E}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip-ok{background:#E3F4EA;color:#146C3E}
+.chip-atencao{background:#FFF1DB;color:#8A4B00}
+.chip-risco{background:#FDE7E5;color:#A3221A}
+.chip-info{background:#E6EEFF;color:#1F4FD1}
+.chip-neutro{background:#EEF1F5;color:#3D4757}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #101828">
+<div style="flex: 1 1 248px; background: #0E1A2B">
+<dc-import name="Sidebar" active="config" hint-size="100%,960px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Configurações</h1>
+<p style="margin: 0; font-size: 14px; color: #4A5568">Workspace Dream Bank · produção</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<nav aria-label="Seções de configuração" style="flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="6">
+<sc-if value="{{s.active}}" hint-placeholder-val="{{ false }}">
+<a href="#" aria-current="page" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; background: #E6EEFF; color: #163A9E; font-size: 14px; font-weight: 600; text-decoration: none">{{s.label}}<span style="font-size: 12px">{{s.badge}}</span></a>
+</sc-if>
+<sc-if value="{{s.inactive}}" hint-placeholder-val="{{ true }}">
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: #344054; font-size: 14px; font-weight: 500; text-decoration: none">{{s.label}}<span style="font-size: 12px; color: #A3221A; font-weight: 600">{{s.badge}}</span></a>
+</sc-if>
+</sc-for>
+</nav>
+
+<div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Fontes e coletas</h2>
+<p style="margin: 0; font-size: 13px; color: #4A5568; max-width: 640px; line-height: 1.5">Catálogo fechado: cada fonte tem um contrato no repositório. A implementação só entra depois de passar na homologação, e cada coleta é conferida pela vigilância.</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip chip-ok">12 em dia</span><span class="chip chip-atencao">1 em quarentena</span><span class="chip chip-risco">1 atrasada</span></div>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13px">
+<thead>
+<tr style="text-align: left; color: #4A5568; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+<th style="padding: 8px 10px; font-weight: 600">Fonte</th>
+<th style="padding: 8px 10px; font-weight: 600">Implementação</th>
+<th style="padding: 8px 10px; font-weight: 600">Homologação</th>
+<th style="padding: 8px 10px; font-weight: 600">Agenda</th>
+<th style="padding: 8px 10px; font-weight: 600">Última coleta</th>
+<th style="padding: 8px 10px; font-weight: 600">Vigilância</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{sources}}" as="f" hint-placeholder-count="14">
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 10px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{f.name}}</span><span style="font-size: 12px; color: #4A5568">{{f.origin}}</span></span></td>
+<td style="padding: 10px; color: #344054">{{f.impl}}</td>
+<td style="padding: 10px; color: #344054">{{f.homolog}}</td>
+<td style="padding: 10px; color: #344054">{{f.schedule}}</td>
+<td style="padding: 10px; color: #344054; font-variant-numeric: tabular-nums">{{f.last}}</td>
+<td style="padding: 10px"><span class="chip chip-{{f.tone}}">{{f.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Quarentena</h2>
+<span style="font-size: 13px; color: #4A5568">1 coleta</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #FFE4B8; background: #FFFAF2; border-radius: 10px">
+<span style="font-size: 14px; font-weight: 600">Resultado MQD · coleta de 23/11 06:10</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #344054">
+<li>Schema: OK</li>
+<li>Regras: OK</li>
+<li>Volume: 1.204 linhas, 41% abaixo da média de 7 dias (2.041)</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="flex: 1 1 140px; height: 44px; border: 0; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Liberar coleta</button>
+<button type="button" style="flex: 1 1 140px; height: 44px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; color: #101828; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Descartar</button>
+</div>
+<span style="font-size: 12px; color: #4A5568">Liberar ou descartar fica registrado na auditoria, com o motivo.</span>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Saídas</h2>
+<sc-for list="{{outputs}}" as="o" hint-placeholder-count="3">
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #EEF1F5; cursor: pointer">
+<input type="checkbox" checked="{{o.on}}" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #1F4FD1; flex: 0 0 20px">
+<span style="display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 14px; font-weight: 600">{{o.name}}</span>
+<span style="font-size: 13px; line-height: 1.5; color: #4A5568">{{o.detail}}</span>
+</span>
+</label>
+</sc-for>
+<button type="button" style="align-self: flex-start; height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar configurações</button>
+</section>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sec = (label, active, badge) => ({ label, active, inactive: !active, badge: badge || '' });
+    return {
+      sections: [
+        sec('Workspace', false),
+        sec('Fontes e coletas', true, '2'),
+        sec('Saídas', false),
+        sec('Mapa de domínios', false),
+        sec('Usuários e auditoria', false),
+        sec('Feature flags', false)
+      ],
+      sources: [
+        { name: 'Chamado', origin: 'Service Desk e histórico', impl: '.NET · v1.2', homolog: '24/24 cenários', schedule: 'a cada 10 min', last: 'hoje 14:00', status: 'Em dia', tone: 'ok' },
+        { name: 'Resultado FVP', origin: 'anexo do chamado', impl: '.NET · v1.0', homolog: '12/12 cenários', schedule: 'com o chamado', last: 'hoje 14:00', status: 'Em dia', tone: 'ok' },
+        { name: 'Resultado MQD', origin: 'anexo do chamado', impl: 'Python · v0.9', homolog: '15/15 cenários', schedule: 'diária 06:00', last: '23/11 06:10', status: 'Quarentena', tone: 'atencao' },
+        { name: 'PCM', origin: 'portal do ecossistema', impl: '.NET · v1.1', homolog: '9/9 cenários', schedule: 'mensal', last: '05/11 07:00', status: 'Em dia', tone: 'ok' },
+        { name: 'IQD', origin: 'portal do ecossistema', impl: '.NET · v1.0', homolog: '6/6 cenários', schedule: 'mensal', last: '05/11 07:05', status: 'Em dia', tone: 'ok' },
+        { name: 'Veredito do Manual', origin: 'avaliação do monitoramento', impl: '.NET · v1.0', homolog: '8/8 cenários', schedule: 'mensal', last: '05/11 07:10', status: 'Em dia', tone: 'ok' },
+        { name: 'Certificações', origin: 'portal do ecossistema', impl: '.NET · v1.0', homolog: '5/5 cenários', schedule: 'semanal', last: '22/11 03:00', status: 'Em dia', tone: 'ok' },
+        { name: 'Informe regulatório', origin: 'área do participante', impl: '.NET · v1.3', homolog: '11/11 cenários', schedule: 'diária 08:00', last: 'hoje 08:02', status: 'Em dia', tone: 'ok' },
+        { name: 'Diretório de participantes', origin: 'diretório público', impl: '.NET · v1.0', homolog: '7/7 cenários', schedule: 'diária 08:00', last: '23/11 08:01', status: 'Atrasada', tone: 'risco' },
+        { name: 'Catálogo de APIs e guia de UX', origin: 'repositórios públicos', impl: '.NET · v1.0', homolog: '10/10 cenários', schedule: 'diária 08:30', last: 'hoje 08:31', status: 'Em dia', tone: 'ok' },
+        { name: 'Componente (CMDB)', origin: 'interna · simulada fora da companhia', impl: '.NET · v0.1', homolog: '4/4 cenários', schedule: 'diária', last: 'hoje 05:00', status: 'Em dia', tone: 'ok' },
+        { name: 'Dynatrace', origin: 'interna · simulada fora da companhia', impl: '.NET · v0.3', homolog: '14/14 cenários', schedule: 'a cada 5 min', last: 'hoje 14:05', status: 'Em dia', tone: 'ok' },
+        { name: 'ServiceNow', origin: 'interna · simulada fora da companhia', impl: '.NET · v0.1', homolog: '6/6 cenários', schedule: 'a cada 30 min', last: 'hoje 13:30', status: 'Em dia', tone: 'ok' },
+        { name: 'Archer', origin: 'interna · simulada fora da companhia', impl: '.NET · v0.1', homolog: '5/5 cenários', schedule: 'diária', last: 'hoje 04:00', status: 'Em dia', tone: 'ok' }
+      ],
+      outputs: [
+        { name: 'Issue no GitHub', detail: 'Abre a issue a partir de um chamado, problema ou tema, com o link de volta.', on: true },
+        { name: 'Cobrança à Estrutura no Service Desk', detail: 'Abre a solicitação com o texto pronto. Sempre pede confirmação antes de enviar.', on: true },
+        { name: 'Azure DevOps', detail: 'Desligado por padrão: o roadmap fica na tela e só vai para o Azure DevOps quando alguém pede.', on: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

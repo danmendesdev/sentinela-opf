@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sentinela OPF · Visão geral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#163A9E}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip-ok{background:#E3F4EA;color:#146C3E}
+.chip-atencao{background:#FFF1DB;color:#8A4B00}
+.chip-risco{background:#FDE7E5;color:#A3221A}
+.chip-info{background:#E6EEFF;color:#1F4FD1}
+.chip-neutro{background:#EEF1F5;color:#3D4757}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;margin-top:5px}
+.dot-ok{background:#1F8A50}.dot-atencao{background:#D97A00}.dot-risco{background:#C8322A}.dot-info{background:#1F4FD1}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #101828">
+<div style="flex: 1 1 248px; background: #0E1A2B">
+<dc-import name="Sidebar" active="geral" hint-size="100%,960px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Visão geral</h1>
+<p style="margin: 0; font-size: 14px; color: #4A5568">Terça, 24/11/2026 · dados até 14:05 · produção</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4A5568">Período
+<select style="height: 40px; min-width: 132px; padding: 0 10px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; color: #101828"><option>Hoje (intraday)</option><option>7 dias</option><option>30 dias</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4A5568">Domínio
+<select style="height: 40px; min-width: 132px; padding: 0 10px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; color: #101828"><option>Todos</option><option>Contas</option><option>Crédito</option><option>Pagamentos</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4A5568">Buscar
+<input type="search" placeholder="Chamado, rota ou tema" style="height: 40px; width: 240px; box-sizing: border-box; padding: 0 12px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; color: #101828"></label>
+</div>
+</header>
+
+<section aria-label="Indicadores principais" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600; color: #4A5568">{{k.label}}</span>
+<span style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em">{{k.value}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; color: #4A5568">{{k.note}}</span>
+<span class="chip chip-{{k.tone}}">{{k.status}}</span>
+</div>
+</div>
+</sc-for>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Precisa de você hoje</h2>
+<span style="font-size: 13px; color: #4A5568">5 itens · ordenados por prazo e impacto</span>
+</div>
+<sc-for list="{{todo}}" as="t" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #EEF1F5">
+<span class="dot dot-{{t.tone}}" aria-hidden="true"></span>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 14px; font-weight: 600">{{t.title}}</span>
+<span style="font-size: 13px; color: #4A5568">{{t.context}}</span>
+</div>
+<a href="{{t.href}}" style="flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid #CBD3DF; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; color: #1F4FD1; background: #FFFFFF">{{t.action}}</a>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Saúde das fontes</h2>
+<a href="Configuracoes.dc.html" style="font-size: 13px; font-weight: 600">Ver as 14 fontes</a>
+</div>
+<div style="display: flex; gap: 4px; height: 10px; border-radius: 6px; overflow: hidden" aria-hidden="true">
+<div style="flex: 12 1 0; background: #1F8A50"></div>
+<div style="flex: 1 1 0; background: #D97A00"></div>
+<div style="flex: 1 1 0; background: #C8322A"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #4A5568">
+<span><strong style="color: #101828">12</strong> em dia</span>
+<span><strong style="color: #101828">1</strong> em quarentena</span>
+<span><strong style="color: #101828">1</strong> atrasada</span>
+</div>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 14px; font-weight: 600">{{s.name}}</span>
+<span style="font-size: 12px; color: #4A5568">{{s.detail}}</span>
+</div>
+<span class="chip chip-{{s.tone}}">{{s.status}}</span>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #4A5568">A coleta reprovada na vigilância fica em quarentena e não entra nos painéis até alguém liberar ou descartar.</p>
+</section>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Semáforo por domínio</h2>
+<span style="font-size: 13px; color: #4A5568">Disponibilidade e latência de hoje · PCM e MQD da última competência</span>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #4A5568; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+<th style="padding: 8px 10px; font-weight: 600">Domínio</th>
+<th style="padding: 8px 10px; font-weight: 600">Rotas</th>
+<th style="padding: 8px 10px; font-weight: 600">Disponibilidade</th>
+<th style="padding: 8px 10px; font-weight: 600">p95</th>
+<th style="padding: 8px 10px; font-weight: 600">PCM</th>
+<th style="padding: 8px 10px; font-weight: 600">MQD</th>
+<th style="padding: 8px 10px; font-weight: 600">Chamados</th>
+<th style="padding: 8px 10px; font-weight: 600">30 dias</th>
+<th style="padding: 8px 10px; font-weight: 600">Situação</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{domains}}" as="d" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 10px; font-weight: 600"><a href="Dominio.dc.html" style="text-decoration: none; color: #101828">{{d.name}}</a></td>
+<td style="padding: 10px; color: #4A5568">{{d.routes}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{d.avail}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{d.p95}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{d.pcm}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{d.mqd}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{d.tickets}}</td>
+<td style="padding: 10px"><svg width="96" height="24" viewBox="0 0 96 24" aria-hidden="true"><polyline points="{{d.spark}}" fill="none" stroke="#1F4FD1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline></svg></td>
+<td style="padding: 10px"><span class="chip chip-{{d.tone}}">{{d.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Agenda regulatória · 90 dias</h2>
+<a href="Roadmap.dc.html" style="font-size: 13px; font-weight: 600">Abrir o roadmap</a>
+</div>
+<sc-for list="{{agenda}}" as="a" hint-placeholder-count="4">
+<div style="display: flex; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<div style="flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 8px; background: #F4F6F9">
+<span style="font-size: 16px; font-weight: 700">{{a.day}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #4A5568; text-transform: uppercase">{{a.month}}</span>
+</div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 14px; font-weight: 600">{{a.title}}</span>
+<span style="font-size: 12px; color: #4A5568">{{a.detail}}</span>
+</div>
+<span class="chip chip-{{a.tone}}">{{a.status}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Chamados por etapa</h2>
+<a href="Sustentacao.dc.html" style="font-size: 13px; font-weight: 600">Abrir a esteira</a>
+</div>
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 150px 1fr 40px; gap: 12px; align-items: center">
+<span style="font-size: 14px; font-weight: 500">{{s.name}}</span>
+<div style="height: 12px; background: #EEF1F5; border-radius: 6px; overflow: hidden"><div style="height: 100%; width: {{s.pct}}; background: #1F4FD1; border-radius: 6px"></div></div>
+<span style="font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums">{{s.count}}</span>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12px; color: #4A5568">Aging médio 6h 24min · 3 chamados agrupados em 1 problema nesta semana.</p>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      kpis: [
+        { label: 'Disponibilidade (Manual 2.1)', value: '99,94%', note: 'meta ≥ 99,5%', status: 'OK', tone: 'ok' },
+        { label: 'Latência p95', value: '286 ms', note: 'meta ≤ 400 ms', status: 'OK', tone: 'ok' },
+        { label: 'Chamados abertos', value: '23', note: '7 aguardando a Estrutura', status: 'Atenção', tone: 'atencao' },
+        { label: 'PCM · out/2026', value: '97,8%', note: '2 desconformidades', status: 'Atenção', tone: 'atencao' },
+        { label: 'Próximo prazo', value: 'D-6', note: 'Informe 1012 · Consentimentos', status: 'Em risco', tone: 'risco' }
+      ],
+      todo: [
+        { tone: 'risco', title: 'Informe 1012: adequação de Consentimentos vence em 6 dias', context: 'Roadmap · 2 de 5 marcos concluídos · responsável: squad Consentimentos', action: 'Ver tema', href: 'Roadmap.dc.html' },
+        { tone: 'risco', title: 'SD-48213 sem resposta da Estrutura há 6 dias', context: 'FVP de Pagamentos · log guardado como evidência (SHA-256 registrado)', action: 'Cobrar', href: 'Sustentacao.dc.html' },
+        { tone: 'atencao', title: 'Coleta do MQD de ontem em quarentena', context: 'Vigilância: volume 41% abaixo da média de 7 dias', action: 'Revisar', href: 'Configuracoes.dc.html' },
+        { tone: 'atencao', title: 'Rota /emprestimos/v2/contracts com p95 de 1.610 ms', context: 'Crédito · acima da meta há 3 dias seguidos', action: 'Ver domínio', href: 'Dominio.dc.html' },
+        { tone: 'info', title: '4 chamados novos aguardando triagem', context: 'Sugestão de agrupamento pronta para 3 deles', action: 'Triar', href: 'Sustentacao.dc.html' }
+      ],
+      sources: [
+        { name: 'Resultado MQD', detail: 'Última coleta 23/11 06:10 · reprovada no volume', status: 'Quarentena', tone: 'atencao' },
+        { name: 'Diretório de participantes', detail: 'Esperada às 08:00 · sem coleta hoje', status: 'Atrasada', tone: 'risco' },
+        { name: 'Chamado (Service Desk)', detail: 'Última coleta 14:00 · 23 abertos', status: 'Em dia', tone: 'ok' },
+        { name: 'Dynatrace', detail: 'Última coleta 14:05 · intraday', status: 'Em dia', tone: 'ok' }
+      ],
+      domains: [
+        { name: 'Contas', routes: '9', avail: '99,97%', p95: '240 ms', pcm: '100%', mqd: '99,9%', tickets: '3', spark: '2,14 14,12 26,13 38,10 50,11 62,9 74,10 94,8', status: 'Estável', tone: 'ok' },
+        { name: 'Crédito', routes: '5', avail: '99,20%', p95: '1.610 ms', pcm: '95,1%', mqd: '95,1%', tickets: '7', spark: '2,8 14,9 26,12 38,11 50,15 62,17 74,18 94,20', status: 'Em risco', tone: 'risco' },
+        { name: 'Pagamentos', routes: '6', avail: '99,92%', p95: '312 ms', pcm: '98,2%', mqd: '99,5%', tickets: '6', spark: '2,12 14,13 26,11 38,14 50,12 62,13 74,12 94,13', status: 'Atenção', tone: 'atencao' },
+        { name: 'Investimentos', routes: '7', avail: '99,85%', p95: '290 ms', pcm: '99,0%', mqd: '99,7%', tickets: '2', spark: '2,10 14,11 26,10 38,9 50,10 62,9 74,9 94,8', status: 'Estável', tone: 'ok' },
+        { name: 'Seguros', routes: '4', avail: '99,78%', p95: '355 ms', pcm: '97,4%', mqd: '98,8%', tickets: '3', spark: '2,9 14,10 26,12 38,11 50,12 62,11 74,13 94,12', status: 'Atenção', tone: 'atencao' },
+        { name: 'Câmbio', routes: '3', avail: '99,99%', p95: '198 ms', pcm: '100%', mqd: '100%', tickets: '2', spark: '2,12 14,11 26,11 38,10 50,10 62,9 74,9 94,9', status: 'Estável', tone: 'ok' }
+      ],
+      agenda: [
+        { day: '30', month: 'nov', title: 'Informe 1012 · Consentimentos v3.3', detail: 'Adequação obrigatória · Contas, Crédito', status: 'Em risco', tone: 'risco' },
+        { day: '15', month: 'dez', title: 'Nova versão do guia de UX', detail: 'Jornada de pagamento automático', status: 'Em andamento', tone: 'info' },
+        { day: '10', month: 'jan', title: 'Certificação FVP de Pagamentos', detail: 'Renovação · 3 cenários novos', status: 'Planejado', tone: 'neutro' },
+        { day: '20', month: 'fev', title: 'MQD fase 2', detail: 'Campos novos em Crédito e Seguros', status: 'Planejado', tone: 'neutro' }
+      ],
+      stages: [
+        { name: 'Novo', count: '4', pct: '27%' },
+        { name: 'Triagem', count: '5', pct: '33%' },
+        { name: 'Aguardando Estrutura', count: '7', pct: '47%' },
+        { name: 'Em correção', count: '15', pct: '100%' },
+        { name: 'Validação', count: '2', pct: '13%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

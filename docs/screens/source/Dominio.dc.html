@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sentinela OPF · Domínio Crédito</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4FD1}a:hover{color:#163A9E}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip-ok{background:#E3F4EA;color:#146C3E}
+.chip-atencao{background:#FFF1DB;color:#8A4B00}
+.chip-risco{background:#FDE7E5;color:#A3221A}
+.chip-info{background:#E6EEFF;color:#1F4FD1}
+.chip-neutro{background:#EEF1F5;color:#3D4757}
+.cell{padding:8px 6px;border-radius:6px;text-align:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cell-ok{background:#D5EFDF;color:#0F5530}
+.cell-atencao{background:#FFE4B8;color:#6B3A00}
+.cell-risco{background:#F9CFCB;color:#7F1A13}
+.cell-vazio{background:#F4F6F9;color:#4A5568}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #F4F6F9; font-family: Inter, system-ui, sans-serif; color: #101828">
+<div style="flex: 1 1 248px; background: #0E1A2B">
+<dc-import name="Sidebar" active="dominio" hint-size="100%,960px"></dc-import>
+</div>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #4A5568"><a href="Main.dc.html" style="text-decoration: none">Domínios</a> / Crédito</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Crédito</h1>
+<p style="margin: 0; font-size: 14px; color: #4A5568">BU Crédito · squads Empréstimos, Financiamentos e Portabilidade · 5 rotas</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4A5568">Domínio
+<select style="height: 40px; min-width: 140px; padding: 0 10px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; color: #101828"><option>Crédito</option><option>Contas</option><option>Pagamentos</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #4A5568">Período
+<select style="height: 40px; min-width: 140px; padding: 0 10px; border: 1px solid #CBD3DF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; color: #101828"><option>Últimos 90 dias</option><option>30 dias</option></select></label>
+</div>
+</header>
+
+<section aria-label="Indicadores do domínio" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #4A5568">{{k.label}}</span>
+<span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{k.value}}</span>
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-size: 12px; color: #4A5568">{{k.note}}</span><span class="chip chip-{{k.tone}}">{{k.status}}</span></span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Rotas do domínio</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #4A5568; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em">
+<th style="padding: 8px 10px; font-weight: 600">Rota</th>
+<th style="padding: 8px 10px; font-weight: 600">Componente</th>
+<th style="padding: 8px 10px; font-weight: 600">Disponibilidade</th>
+<th style="padding: 8px 10px; font-weight: 600">p95</th>
+<th style="padding: 8px 10px; font-weight: 600">MQD</th>
+<th style="padding: 8px 10px; font-weight: 600">Chamados</th>
+<th style="padding: 8px 10px; font-weight: 600">Situação</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{routes}}" as="r" hint-placeholder-count="5">
+<tr style="border-top: 1px solid #EEF1F5">
+<td style="padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px">{{r.path}}</td>
+<td style="padding: 10px; color: #4A5568">{{r.component}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{r.avail}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{r.p95}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{r.mqd}}</td>
+<td style="padding: 10px; font-variant-numeric: tabular-nums">{{r.tickets}}</td>
+<td style="padding: 10px"><span class="chip chip-{{r.tone}}">{{r.status}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Qualidade do dado (MQD)</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<div role="img" aria-label="Completude de 95,1%: 48 campos OK, 2 ausentes, 1 divergente" style="width: 132px; height: 132px; border-radius: 50%; background: conic-gradient(#1F8A50 0 95.1%, #D97A00 95.1% 98.9%, #C8322A 98.9% 100%); display: flex; align-items: center; justify-content: center">
+<div style="width: 98px; height: 98px; border-radius: 50%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 22px; font-weight: 700">95,1%</span><span style="font-size: 11px; color: #4A5568">completude</span></div>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<li style="display: flex; gap: 8px; align-items: center"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #1F8A50"></span>48 campos OK</li>
+<li style="display: flex; gap: 8px; align-items: center"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #D97A00"></span>2 campos ausentes</li>
+<li style="display: flex; gap: 8px; align-items: center"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #C8322A"></span>1 campo divergente</li>
+<li style="color: #4A5568">meta ≥ 97,0%</li>
+</ul>
+</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #4A5568; font-size: 12px"><th style="padding: 6px 0; font-weight: 600">Campo com maior impacto</th><th style="padding: 6px 0; font-weight: 600; text-align: right">Ocorrências</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #EEF1F5"><td style="padding: 8px 0; font-family: ui-monospace, Menlo, monospace">tipo_garantia</td><td style="padding: 8px 0; text-align: right; font-weight: 600">18</td></tr>
+<tr style="border-top: 1px solid #EEF1F5"><td style="padding: 8px 0; font-family: ui-monospace, Menlo, monospace">prazo_contrato</td><td style="padding: 8px 0; text-align: right; font-weight: 600">7</td></tr>
+<tr style="border-top: 1px solid #EEF1F5"><td style="padding: 8px 0; font-family: ui-monospace, Menlo, monospace">valor_parcela</td><td style="padding: 8px 0; text-align: right; font-weight: 600">4</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Conformidade mensal (PCM)</h2>
+<span style="font-size: 12px; color: #4A5568">por família de API</span>
+</div>
+<div style="display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center">
+<span></span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">ago</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">set</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">out</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A5568; text-align: center">nov</span>
+<sc-for list="{{heat}}" as="h" hint-placeholder-count="4">
+<span style="font-size: 13px; font-weight: 500">{{h.family}}</span>
+<span class="cell cell-{{h.t1}}">{{h.v1}}</span>
+<span class="cell cell-{{h.t2}}">{{h.v2}}</span>
+<span class="cell cell-{{h.t3}}">{{h.v3}}</span>
+<span class="cell cell-{{h.t4}}">{{h.v4}}</span>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #4A5568">Novembro ainda sem resultado oficial; a célula fica vazia até a PCM publicar.</p>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Demandas regulatórias</h2>
+<a href="Roadmap.dc.html" style="font-size: 13px; font-weight: 600">Abrir no roadmap</a>
+</div>
+<sc-for list="{{demands}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 14px; font-weight: 600">{{d.title}}</span>
+<span style="font-size: 12px; color: #4A5568">{{d.detail}}</span>
+</div>
+<span style="font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{d.due}}</span>
+<span class="chip chip-{{d.tone}}">{{d.status}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Planos de ação</h2>
+<span style="font-size: 13px; color: #4A5568">58% concluído</span>
+</div>
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid #EEF1F5">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: center">
+<span style="font-size: 14px; font-weight: 600">{{p.title}}</span>
+<span class="chip chip-{{p.tone}}">{{p.status}}</span>
+</div>
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="flex: 0 0 auto; font-size: 12px; color: #4A5568">{{p.owner}} · {{p.due}}</span>
+<div style="flex: 1 1 auto; height: 8px; background: #EEF1F5; border-radius: 4px; overflow: hidden"><div style="height: 100%; width: {{p.pct}}; background: #1F4FD1"></div></div>
+<span style="flex: 0 0 40px; font-size: 12px; font-weight: 700; text-align: right">{{p.pct}}</span>
+</div>
+</div>
+</sc-for>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      kpis: [
+        { label: 'Disponibilidade', value: '99,20%', note: 'meta ≥ 99,5%', status: 'Abaixo', tone: 'risco' },
+        { label: 'Latência p95', value: '1.610 ms', note: 'meta ≤ 1.500 ms', status: 'Abaixo', tone: 'risco' },
+        { label: 'Completude MQD', value: '95,1%', note: 'meta ≥ 97,0%', status: 'Atenção', tone: 'atencao' },
+        { label: 'Rotas em risco', value: '2 de 5', note: 'contratos e portabilidade', status: 'Atenção', tone: 'atencao' },
+        { label: 'Chamados abertos', value: '7', note: '2 aguardando a Estrutura', status: 'Atenção', tone: 'atencao' }
+      ],
+      routes: [
+        { path: '/loans/v2/contracts', component: 'api-emprestimos', avail: '99,20%', p95: '1.610 ms', mqd: '95,1%', tickets: '3', status: 'Em risco', tone: 'risco' },
+        { path: '/loans/v2/contracts/{id}/payments', component: 'api-emprestimos', avail: '99,73%', p95: '1.280 ms', mqd: '97,5%', tickets: '1', status: 'OK', tone: 'ok' },
+        { path: '/financings/v2/contracts', component: 'api-financiamentos', avail: '99,81%', p95: '1.090 ms', mqd: '97,9%', tickets: '0', status: 'OK', tone: 'ok' },
+        { path: '/portability/v1/credit-operations', component: 'api-portabilidade', avail: '99,45%', p95: '1.720 ms', mqd: '95,2%', tickets: '2', status: 'Atenção', tone: 'atencao' },
+        { path: '/unarranged-accounts-overdraft/v2/contracts', component: 'api-emprestimos', avail: '99,79%', p95: '1.120 ms', mqd: '97,6%', tickets: '1', status: 'OK', tone: 'ok' }
+      ],
+      heat: [
+        { family: 'Empréstimos', v1: '99,9%', t1: 'ok', v2: '99,6%', t2: 'ok', v3: '95,1%', t3: 'risco', v4: '—', t4: 'vazio' },
+        { family: 'Financiamentos', v1: '99,8%', t1: 'ok', v2: '99,9%', t2: 'ok', v3: '99,7%', t3: 'ok', v4: '—', t4: 'vazio' },
+        { family: 'Portabilidade', v1: '98,4%', t1: 'atencao', v2: '97,9%', t2: 'atencao', v3: '98,1%', t3: 'atencao', v4: '—', t4: 'vazio' },
+        { family: 'Cheque especial', v1: '100%', t1: 'ok', v2: '99,9%', t2: 'ok', v3: '99,8%', t3: 'ok', v4: '—', t4: 'vazio' }
+      ],
+      demands: [
+        { title: 'Nova versão do contrato de empréstimos (v2.5)', detail: 'Ajuste de 5 campos', due: 'D-45', status: 'Concluída', tone: 'ok' },
+        { title: 'Novos campos de garantia', detail: 'Inclusão de 2 campos', due: 'D-30', status: 'Em andamento', tone: 'info' },
+        { title: 'Regras de parcelamento', detail: 'Revisão de negócio', due: 'D-15', status: 'Em risco', tone: 'risco' },
+        { title: 'Alinhamento com o guia de UX', detail: 'Jornada de contratação', due: 'D+20', status: 'Planejada', tone: 'neutro' }
+      ],
+      plans: [
+        { title: 'Corrigir campos ausentes no contrato', owner: 'squad Empréstimos', due: 'D-15', pct: '70%', status: 'Em andamento', tone: 'info' },
+        { title: 'Reduzir latência da rota de contratos', owner: 'squad Empréstimos', due: 'D-20', pct: '40%', status: 'Atenção', tone: 'atencao' },
+        { title: 'Atualizar regra de parcelamento (v2.5)', owner: 'squad Financiamentos', due: 'D-30', pct: '60%', status: 'Em andamento', tone: 'info' },
+        { title: 'Revisar qualidade dos dados (IQD)', owner: 'squad Portabilidade', due: 'D+10', pct: '100%', status: 'Concluído', tone: 'ok' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -37,14 +37,13 @@ A entrevista pode acontecer numa conversa do claude.ai, sem acesso à máquina d
 
 ## Estado atual (24/11/2026)
 
-- Feito: spec com as decisões D1 a D15 e os 21 contratos (F1 a F16, QS, E1, S1 a S3).
-- **A entrevista parou no item 1 de "Para validar", a linguagem do núcleo.** A recomendação é .NET, e o dono temia o peso dele na máquina. A medição foi feita em 24/11/2026 e está no próprio item; falta a decisão.
-- Os itens 2 a 10 seguem na ordem e podem andar antes do item 1. O item 11 (interface) foi decidido em 24/11/2026: opção C, interface nova (D16).
+- Feito: spec com as decisões D1 a D17 e os 21 contratos (F1 a F16, QS, E1, S1 a S3).
+- Decididos em 24/11/2026: item 1, núcleo em .NET 10 (D17), e item 11, interface nova (D16).
+- Direção da interface validada em 24/11/2026: telas de referência em `docs/screens/` (dado fictício).
+- **Próximo: a entrevista dos itens 2 a 10 de "Para validar", na ordem.**
 - Os cerca de 140 itens de "Para validar" dentro dos contratos só são resolvidos quando cada contrato virar PBI.
 
 ## Pendências fora da spec
 
-- Levar ao Caetano os achados da spec, seção 10.
 - Dar ao Caetano acesso a este repositório (colaborador no GitHub).
-- Subir o app do Caetano no meshnet da NordVPN. O `compose.yaml` dele só escuta em `127.0.0.1:8443`.
 - A análise publicada (spec, seção 9) está desatualizada.

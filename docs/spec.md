@@ -24,7 +24,7 @@ Na companhia, os dois viram um repositório só. A stack padrão lá é .NET, co
 
 Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a recomendação; a decisão é registrada aqui, com a data, e entra na tabela da seção 1.
 
-- [ ] **1. Linguagem do núcleo.** As implementações das fontes podem ser em qualquer linguagem, mas o núcleo é um só: traduz o dado em incidente, problema e risco, aplica as políticas, guarda o banco e expõe a API.
+- [x] **1. Linguagem do núcleo.** As implementações das fontes podem ser em qualquer linguagem, mas o núcleo é um só: traduz o dado em incidente, problema e risco, aplica as políticas, guarda o banco e expõe a API.
   - **A. .NET.** É a stack padrão da companhia e não pede exceção. A parte mais difícil de reescrever, a esteira do Caetano com revisão humana e estado por ticket, já está nela (34 mil linhas, metade de testes). A v1 #20 já previa portar o projeto para .NET.
   - **B. Python.** É onde está o núcleo do v1: o motor de detecções, os riscos e as telas. Usa o suporte secundário da companhia.
   - **Restrição do dono:** a máquina de desenvolvimento tem 7,6 GB de RAM e costuma estar perto do limite. O que pesa no .NET é o build: um `dotnet build` pode passar de 1 a 2 GB, e dá para conter com `-m:1`, sem compilador residente, `dotnet build-server shutdown` no fim e sem IDE. Uma API ASP.NET Core parada ocupa de 100 a 200 MB, como um FastAPI. O app do Caetano pesa por outros motivos: DuckDB (limite de 2 GB), ClamAV (limite de 4 GB) e Docker. Pela arquitetura por contrato, fontes, simuladores e conformidade podem rodar em Python localmente, e só o núcleo seria .NET. A linguagem roda em produção na companhia por anos, então a máquina de hoje pesa no dia a dia, mas não no destino.
@@ -43,6 +43,7 @@ Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a 
 
     **Leitura:** na máquina do dono, o .NET pesa no build e nos testes, não no app rodando. Com 4 GB livres tudo cabe; com 2 GB livres, a suíte e as sobras do build ficam no limite. Isso se contorna com build num processo só, sem compilador residente, `dotnet build-server shutdown` no fim e testes num cgroup limitado.
   - **Recomendação:** A. A medição não encontrou impedimento, desde que a esteira local use os cuidados da leitura acima.
+  - **Decisão (24/11/2026): A, .NET 10.**
 - [ ] **2. Comunicação entre o núcleo e as implementações.**
   - **A. Processo com JSON no stdin/stdout.** Cada implementação é um executável qualquer, com um manifesto (nome, comando, credenciais de que precisa, o que devolve), que escreve a saída em JSON ou JSONL. É o padrão dos conectores do Singer e do Airbyte. Não precisa de servidor nem de porta, e o núcleo controla quando roda.
   - **B. HTTP.** Cada implementação é um serviço com endpoint. Serve melhor a quem já roda como serviço, mas cada fonte passa a ser um processo vivo a operar.
@@ -80,7 +81,7 @@ Os itens seguem a ordem da entrevista. Cada um traz o problema, as opções e a 
   - **B.** O v1 é a base, e as ideias do Caetano entram tela a tela.
   - **C.** Interface nova, aproveitando ideias dos dois.
   - **Recomendação:** A. O público principal no primeiro momento é a sustentação, e o app do Caetano já atende esse público. Fica a pergunta de se a visão regulatória precisa de telas próprias para um público executivo ou se é mais uma área para o mesmo público.
-  - **Decisão (24/11/2026): C.** A interface é repensada do zero, para ser o melhor dos dois mundos. As telas citadas acima (roadmap, configuração, login) são referência de ideias, não base obrigatória. O desenho da interface vira uma spec própria.
+  - **Decisão (24/11/2026): C.** A interface é repensada do zero, para ser o melhor dos dois mundos. As telas citadas acima (roadmap, configuração, login) são referência de ideias, não base obrigatória. O desenho da interface vira uma spec própria. Direção validada em 24/11/2026: as telas de referência em `docs/screens/README.md`.
 
 Cada contrato em `contracts/` tem a própria seção "Para validar", com cerca de 140 itens no total. A maioria depende de dado real ou da integração dentro da companhia. Esses itens são resolvidos quando o contrato vira PBI, e não precisam ser fechados aqui.
 
@@ -108,6 +109,7 @@ Todas registradas em 24/11/2026.
 | D14 | Saídas são conectores de saída distintos (issue no GitHub, Azure DevOps, cobrança à Estrutura no SysAid). O roadmap é mostrado na tela, sem envio automático por padrão. | Cada destino tem regras e falhas próprias. Mostrar na tela e mandar só por pedido evita criar item ou cobrança sem uma pessoa decidir. |
 | D15 | As fontes da v1 #65 (tags do app e jornadas) e #66 (resources e consentimentos) entram no catálogo como planejadas. O Backoffice fica fora até virar trabalho. | Como o catálogo é fechado, listar as duas deixa registrado que já estão aprovadas como fonte; o contrato espera o pré-requisito. O Backoffice ainda não tem definição. |
 | D16 | A interface é nova, repensada para ser o melhor dos dois apps. As telas do app do Caetano de que o dono gostou (roadmap, configuração, login) e as visões regulatórias do v1 são referência, não base. | O app do Caetano apoia a sustentação, e o v1 mostra a aderência ao Manual; nenhum dos dois cobre o outro público. Tomar um como base levaria junto as limitações dele. |
+| D17 | O núcleo é escrito em .NET 10. As implementações das fontes continuam podendo ser em qualquer linguagem. | É a stack padrão da companhia, e a esteira do app do Caetano, a parte mais difícil de reescrever, já está nela. A medição de 24/11/2026 (item 1 de "Para validar") mostrou que, na máquina de desenvolvimento, o custo fica no build e nos testes, e se contorna com os cuidados registrados lá. |
 
 ## 2. Peças do sistema
 
@@ -228,7 +230,7 @@ Os contratos citam arquivos destes repositórios pelo caminho relativo à raiz d
 
 ## 10. Achados no app do Caetano
 
-Problemas encontrados ao escrever os contratos, para levar ao Caetano. Nenhum foi conferido rodando o app dele; vêm da leitura do código e dos documentos.
+Problemas do app do Caetano encontrados ao escrever os contratos e ao rodar o app. Não serão levados a ele (decisão do dono, 24/11/2026): servem de armadilhas que a reimplementação não pode repetir. Só o A6 foi visto rodando o app; os outros vêm da leitura do código e dos documentos.
 
 | # | Achado | Efeito | Onde está |
 |---|---|---|---|
@@ -239,4 +241,4 @@ Problemas encontrados ao escrever os contratos, para levar ao Caetano. Nenhum fo
 | A5 | A URL do informe é guardada com a query, e o `e=` do Mailchimp identifica quem recebeu o e-mail. | Dado pessoal guardado. | `F8`, item 3 de "Para validar" |
 | A6 | Com o captcha da tela de login ativo, o SysAid responde ao `POST /api/v1/login` com HTTP 500 e `{"message":"Wrong captcha"}`. O app trata qualquer status inesperado como `REMOTE_UNAVAILABLE` (HTTP 503) e descarta o corpo. | A pessoa vê "Service Desk indisponível", tenta de novo, e cada tentativa mantém o captcha. Visto em 24/11/2026; destravou com um login pelo site, resolvendo o captcha. O `F1` precisa de um erro próprio para isso (`CAPTCHA_REQUIRED`), sem nova tentativa automática. | este achado; `F1`, armadilhas |
 
-Também vale perguntar a ele se já viu, no tenant, o log da FVP chegar por link em vez de zip (Informa 964). O v1 ainda não conferiu isso com um chamado real, e, se for o caso, os chamados FVP novos estão virando "chamado sem log" no v1.
+Pendente de conferência com um chamado real: se o log da FVP chega por link em vez de zip (Informa 964). Se for o caso, os chamados FVP novos estão virando "chamado sem log" no v1.
