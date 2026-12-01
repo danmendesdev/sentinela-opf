@@ -11,6 +11,8 @@ Cada fonte do catálogo (`docs/spec.md`, seção 5), o repositório de evidênci
 | `E1-repositorio-evidencias.md` | repositório de evidências |
 | `S1-*.md` a `S3-*.md` | conectores de saída |
 
+Os contratos dizem **o quê**. O passo a passo de **como** construir está em [`guides/`](../guides/README.md).
+
 ## Convenções
 
 - **Texto:** em português do Brasil.
