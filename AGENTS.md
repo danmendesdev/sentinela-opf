@@ -4,12 +4,12 @@ Vale para qualquer LLM ou agente que trabalhe neste repositório. O `CLAUDE.md` 
 
 ## O que é este repositório
 
-É o Sentinela OPF novo: o monitor de aderência regulatória do Dream Bank ao Open Finance Brasil, unindo o Sentinela OPF v1 e o motor de chamados do Caetano. Por enquanto só tem documentação e o código de referência do QuickSight.
+É o Sentinela OPF novo: o monitor de aderência regulatória do Dream Bank ao Open Finance Brasil, unindo o Sentinela OPF v1 e o motor de chamados do Caetano. Por enquanto só tem documentação e o exportador do QuickSight.
 
 - `docs/spec.md` é a fonte da verdade: decisões (seção 1), catálogo de fontes, verificação, evidências, saídas e os itens ainda em aberto ("Para validar").
 - `contracts/` tem um contrato por fonte, o repositório de evidências (`E1`) e os conectores de saída (`S1` a `S3`). Comece pelo `contracts/README.md`.
 - `guides/` ensina **como** construir o sync e a correlação, passo a passo. Não repete os contratos; se divergirem, o contrato prevalece: pare e avise. Comece pelo `guides/README.md`.
-- `src/quicksight/` tem o código do v1 que obtém os dados do QuickSight, copiado como referência (não roda sozinho). Veja o `README.md` da pasta.
+- `src/quicksight/` tem o exportador do QuickSight vindo do v1, que roda sozinho (Python, Selenium e Firefox). Veja o `README.md` da pasta.
 - Os dois sistemas de origem ficam em outros repositórios (spec, seção 9).
 
 ## Como trabalhar
@@ -43,7 +43,7 @@ A entrevista pode acontecer numa conversa do claude.ai, sem acesso à máquina d
 - Decididos em 24/11/2026: item 1, núcleo em .NET 10 (D17), e item 11, interface nova (D16).
 - Direção da interface validada em 24/11/2026: telas de referência em `docs/screens/` (dado fictício).
 - Guias de construção escritos em 01/12/2026 (`guides/`). Os coletores públicos do v1 foram conferidos nesse dia contra as fontes reais (`guides/02-public-sources.md`, seção 2). As divergências entre o v1 e os contratos estão no fim dos guias e se resolvem nos PBIs.
-- Em 03/12/2026, a pedido do dono, o código do QuickSight do v1 entrou em `src/quicksight/` como referência, e o repositório passou a público.
+- Em 03/12/2026, a pedido do dono, o código do QuickSight do v1 entrou em `src/quicksight/` e passou a rodar sozinho (linha de comando e testes), e o repositório passou a público.
 - **Próximo: a entrevista dos itens 2 a 10 de "Para validar", na ordem.**
 - Os cerca de 140 itens de "Para validar" dentro dos contratos só são resolvidos quando cada contrato virar PBI.
 

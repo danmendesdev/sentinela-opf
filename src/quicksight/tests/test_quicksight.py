@@ -17,16 +17,11 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from sentinela.banco import conectar
-from sentinela.coleta_metricas.api import criar_router
-from sentinela.coleta_metricas.orquestrador import ErroItemColeta, GerenciadorSync, sincronizar
-from sentinela.config import FonteConfig
-from sentinela.credenciais import SERVICO
-from sentinela.quicksight.coletor import (
+from quicksight.apoio import SERVICO_COFRE as SERVICO
+from quicksight.apoio import ErroItemColeta, FonteConfig, conectar, sincronizar
+from quicksight.coletor import (
     ABA_UNICA,
     ESPERA_MENU_CURTA_S,
     ColetorQuickSight,
@@ -38,8 +33,8 @@ from sentinela.quicksight.coletor import (
     nomes_das_abas,
     pastas_sem_colisao,
 )
-from sentinela.quicksight.leitura import safra_do_dashboard, visuais_da_safra
-from sentinela.quicksight.navegador import (
+from quicksight.leitura import safra_do_dashboard, visuais_da_safra
+from quicksight.navegador import (
     MENSAGEM_LOGIN,
     SUFIXOS_LOGIN,
     CsvNaoChegou,
@@ -690,7 +685,7 @@ def test_retomada_com_a_aba_parada_nao_pede_nada_nela(conn, tmp_path):
 
 
 def test_manifesto_da_28_com_uma_retentativa_continua_valendo(tmp_path):
-    from sentinela.quicksight.coletor import Retomada
+    from quicksight.coletor import Retomada
 
     (tmp_path / "manifesto.json").write_text(json.dumps(
         {"versao": 1, "iniciada_em": "2026-11-17T13:00:00Z", "retentativa": "v1", "visuais": {}}), encoding="utf-8")
@@ -700,57 +695,11 @@ def test_manifesto_da_28_com_uma_retentativa_continua_valendo(tmp_path):
     assert Retomada.carregar(tmp_path, "2026-11-17T14:00:00Z").retentativas == []
 
 
-def test_migracao_da_aba_sem_exportacao_mantem_os_visuais(caminho_db, monkeypatch):
-    from sentinela import banco
-
-    todas = banco._arquivos_migracao()
-    monkeypatch.setattr(banco, "_arquivos_migracao", lambda: [m for m in todas if m[0] < "0018"])
-    conexao = banco.criar_banco(caminho_db)
-    conexao.execute("INSERT INTO dashboard (id, nome, url, pasta, visto_em) VALUES ('d1', 'Painel', 'u', 'p', 'x')")
-    colunas = "dashboard_id, id, aba, aba_ordem, ordem, tipo, nome, situacao"
-    conexao.execute(f"INSERT INTO dashboard_visual ({colunas}, arquivo, exportado_em, tentado_em, presente) VALUES "
-                    "('d1', 'v1', 'Aba', 0, 0, 'TABLE', 'A', 'exportado', 'a.csv', 'e', 't', 0)")
-    conexao.commit()
-    monkeypatch.setattr(banco, "_arquivos_migracao", lambda: todas)
-    assert banco.migrar(conexao)[0] == "0018_quicksight_aba_sem_exportacao"
-    assert [tuple(r) for r in conexao.execute(
-        "SELECT id, situacao, arquivo, exportado_em, tentado_em, presente FROM dashboard_visual")] == [
-        ("v1", "exportado", "a.csv", "e", "t", 0)]
-    conexao.execute(f"INSERT INTO dashboard_visual ({colunas}) VALUES ('d1', 'v2', 'Aba', 0, 1, 'TABLE', 'B', "
-                    "'aba_sem_exportacao')")
-    with pytest.raises(sqlite3.IntegrityError):
-        conexao.execute(f"INSERT INTO dashboard_visual ({colunas}) VALUES ('d1', 'v3', 'Aba', 0, 2, 'TABLE', 'X', "
-                        "'inventada')")
-    with pytest.raises(sqlite3.IntegrityError):   # a chave estrangeira continua
-        conexao.execute(f"INSERT INTO dashboard_visual ({colunas}) VALUES ('nao_existe', 'v4', 'Aba', 0, 3, 'TABLE', "
-                        "'X', 'exportado')")
-    conexao.close()
-
-
-def test_migracao_do_tentado_em_usa_a_ultima_exportacao(caminho_db, monkeypatch):
-    from sentinela import banco
-
-    todas = banco._arquivos_migracao()
-    monkeypatch.setattr(banco, "_arquivos_migracao", lambda: [m for m in todas if m[0] < "0017"])
-    conexao = banco.criar_banco(caminho_db)
-    conexao.execute("INSERT INTO dashboard (id, nome, url, pasta, visto_em) VALUES ('d1', 'Painel', 'u', 'p', 'x')")
-    colunas = "dashboard_id, id, aba, aba_ordem, ordem, tipo, nome, situacao, exportado_em"
-    conexao.execute(f"INSERT INTO dashboard_visual ({colunas}) VALUES "
-                    "('d1', 'v1', 'Aba', 0, 0, 'TABLE', 'A', 'exportado', '2026-11-17T13:00:00Z'), "
-                    "('d1', 'v2', 'Aba', 0, 1, 'TABLE', 'B', 'tempo_esgotado', NULL)")
-    conexao.commit()
-    monkeypatch.setattr(banco, "_arquivos_migracao", lambda: todas)
-    assert banco.migrar(conexao)[0] == "0017_quicksight_tentado_em"
-    assert [tuple(r) for r in conexao.execute("SELECT id, tentado_em FROM dashboard_visual ORDER BY id")] == [
-        ("v1", "2026-11-17T13:00:00Z"), ("v2", None)]
-    conexao.close()
-
-
 def test_clique_em_aba_que_nao_vem_para_a_tela_tenta_de_novo_e_vai_direto_na_terceira(monkeypatch):
     """17/11/2026: "could not be scrolled into view" numa aba derrubou um dashboard que tinha passado dela antes."""
     from selenium.common.exceptions import ElementNotInteractableException
 
-    from sentinela.quicksight.navegador import NavegadorQuickSight
+    from quicksight.navegador import NavegadorQuickSight
 
     class Elemento:
         cliques = 0
@@ -768,7 +717,7 @@ def test_clique_em_aba_que_nao_vem_para_a_tela_tenta_de_novo_e_vai_direto_na_ter
         def execute_script(self, script, *args):
             self.scripts.append((script, args))
 
-    monkeypatch.setattr("sentinela.quicksight.navegador.time.sleep", lambda s: None)
+    monkeypatch.setattr("quicksight.navegador.time.sleep", lambda s: None)
     driver, aba = Driver(), Elemento()
     NavegadorQuickSight(driver=driver)._clicar(aba)
     assert aba.cliques == 2 and driver.scripts == [("arguments[0].click()", (aba,))]
@@ -779,7 +728,7 @@ def test_controle_que_se_remonta_no_meio_recomeca_a_escolha_e_guarda_o_valor_que
     depois da troca anterior) e derrubou a safra corrente inteira."""
     from selenium.common.exceptions import StaleElementReferenceException
 
-    from sentinela.quicksight.navegador import TENTATIVAS_CONTROLE, NavegadorQuickSight
+    from quicksight.navegador import TENTATIVAS_CONTROLE, NavegadorQuickSight
 
     class Elemento:
         def __init__(self, texto: str, *, some_na_tela: bool = False, some_no_texto: bool = False) -> None:
@@ -821,7 +770,7 @@ def test_controle_que_se_remonta_no_meio_recomeca_a_escolha_e_guarda_o_valor_que
             raise StaleElementReferenceException("stale element reference")
         return valor
 
-    monkeypatch.setattr("sentinela.quicksight.navegador.time.sleep", lambda s: None)
+    monkeypatch.setattr("quicksight.navegador.time.sleep", lambda s: None)
     monkeypatch.setattr(navegador, "_tecla_esc", lambda: None)
     monkeypatch.setattr(navegador, "_escolher_uma_vez", escolher)
     assert navegador.escolher_no_controle("Item Monitorado", "2.6.2 III") == ("2.6.2 II", "2.6.2 III")
@@ -840,14 +789,13 @@ def test_controle_que_se_remonta_no_meio_recomeca_a_escolha_e_guarda_o_valor_que
     assert len(tentativas) == TENTATIVAS_CONTROLE
 
 
-def test_migracao_do_tempo_esgotado_preserva_os_visuais_e_pode_rodar_de_novo(conn):
+def test_schema_aceita_as_situacoes_conhecidas_e_reabrir_o_banco_nao_perde_nada(conn, caminho_db):
     conn.execute("INSERT INTO dashboard (id, nome, url, pasta, visto_em) VALUES ('d1', 'Painel', 'u', 'p', 'x')")
     colunas = "dashboard_id, id, aba, aba_ordem, ordem, tipo, nome, situacao"
     conn.execute(f"INSERT INTO dashboard_visual ({colunas}, arquivo) "
                  "VALUES ('d1', 'v1', 'Aba', 0, 0, 'TABLE', 'Tabela', 'exportado', 'a.csv')")
     conn.commit()
-    sql = (RAIZ / "sentinela" / "migracoes" / "0015_quicksight_tempo_esgotado.sql").read_text(encoding="utf-8")
-    conn.executescript(f"BEGIN;\n{sql}\nCOMMIT;")
+    conectar(caminho_db).close()   # o schema roda a cada abertura e não pode apagar nada
     assert [tuple(r) for r in conn.execute("SELECT id, situacao, arquivo, presente FROM dashboard_visual")] == [
         ("v1", "exportado", "a.csv", 1)]
     conn.execute(f"INSERT INTO dashboard_visual ({colunas}) VALUES ('d1', 'v2', 'Aba', 0, 1, 'TABLE', 'E', "
@@ -1075,77 +1023,6 @@ def test_visao_operacional_lista_e_detalha_os_dashboards(conn, qs, tmp_path):
     assert c.item_operacional(conn, uuid(9), T0) is None
 
 
-def _api_coletas(caminho_db, coletor_qs) -> TestClient:
-    app = FastAPI()
-    gerenciador = GerenciadorSync(lambda: conectar(caminho_db), lambda: [coletor_qs])
-    app.include_router(criar_router(lambda: conectar(caminho_db), gerenciador, sincronizaveis=("quicksight",),
-                                    forcaveis=("quicksight",), operacionais={"quicksight": coletor_qs}))
-    return TestClient(app)
-
-
-def test_api_da_tela_coletas_traz_a_retomada_e_o_pedido_de_cada_visual(conn, caminho_db, tmp_path):
-    """A rota usa o relógio de verdade, então a sync falsa roda uma hora antes de agora."""
-    qs = QuickSightFalso({uuid(5): dash_retomado(), uuid(2): dash_unico()})
-    antes = datetime.now(UTC).replace(microsecond=0) - timedelta(hours=1)
-    sincronizar(conn, [coletor(qs, tmp_path)], agora=antes)
-    cliente = _api_coletas(caminho_db, coletor(qs, tmp_path))
-    quando = antes.strftime("%Y-%m-%dT%H:%M:%SZ")
-    itens = {i["id"]: i for i in cliente.get("/api/coletas/quicksight").json()["itens"]}
-    assert itens[uuid(2)]["retomada"] is None
-    assert itens[uuid(5)]["retomada"] == {
-        "visuais": 4, "exportados": 2, "sem_tempo": 1, "iniciada_em": quando,
-        "valida_ate": (antes + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    detalhe = cliente.get(f"/api/coletas/quicksight/{uuid(2)}").json()
-    assert [v["tentado_em"] for a in detalhe["abas"] for v in a["visuais"]] == [quando]
-
-
-def test_api_da_tela_coletas_lista_detalha_e_liga_ou_desliga(conn, caminho_db, qs, tmp_path):
-    sincronizar(conn, [coletor(qs, tmp_path)], agora=T0)
-    cliente = _api_coletas(caminho_db, coletor(qs, tmp_path))
-
-    assert cliente.get("/api/coletas").json() == {"fontes": [{"id": "quicksight", "nome": "Dashboards do QuickSight"}]}
-    lista = cliente.get("/api/coletas/quicksight").json()
-    assert lista["fonte"] == {"id": "quicksight", "nome": "Dashboards do QuickSight"}
-    assert {i["id"] for i in lista["itens"]} == {uuid(1), uuid(2)}
-    detalhe = cliente.get(f"/api/coletas/quicksight/{uuid(2)}").json()
-    assert (detalhe["fonte"]["id"], detalhe["item"]["id"]) == ("quicksight", uuid(2))
-    resumo = {f["id"]: f for f in cliente.get("/api/resumo").json()["fontes"]}
-    assert (resumo["quicksight"]["operacional"], resumo["mqd"]["operacional"]) == (True, False)
-
-    erros = [
-        ("get", "/api/coletas/mqd", None, 404, "A fonte 'mqd' não tem a visão operacional."),
-        ("get", f"/api/coletas/quicksight/{uuid(9)}", None, 404, f"O item '{uuid(9)}' não existe na coleta desta fonte."),
-        ("post", f"/api/coletas/quicksight/{uuid(2)}/ingestao", {"ativa": False, "motivo": "x"}, 422,
-         "Informe quem está fazendo a ação."),
-        ("post", f"/api/coletas/quicksight/{uuid(2)}/ingestao", {"ativa": False, "usuario": "Pessoa"}, 422,
-         "O motivo é obrigatório."),
-        ("post", f"/api/coletas/quicksight/{uuid(2)}/ingestao", {"ativa": True, "usuario": "P", "motivo": "x"}, 409,
-         "A ingestão de 'Monitoramento Fictício' já está ligada."),
-        ("post", f"/api/coletas/quicksight/{uuid(9)}/ingestao", {"ativa": False, "usuario": "P", "motivo": "x"}, 404,
-         f"O dashboard '{uuid(9)}' não existe."),
-        ("post", f"/api/coletas/mqd/{uuid(2)}/ingestao", {"ativa": False, "usuario": "P", "motivo": "x"}, 404,
-         "A fonte 'mqd' não tem a visão operacional."),
-    ]
-    for metodo, url, corpo, codigo, mensagem in erros:
-        resposta = getattr(cliente, metodo)(url, **({"json": corpo} if corpo is not None else {}))
-        assert (resposta.status_code, resposta.json()["detail"]) == (codigo, mensagem), url
-
-    # Campo desconhecido e corpo que não é JSON (formulário de outro site) são recusados sem mudar nada.
-    url = f"/api/coletas/quicksight/{uuid(2)}/ingestao"
-    corpo = {"ativa": False, "usuario": "Pessoa Fictícia", "motivo": "Projeto encerrado"}
-    assert cliente.post(url, json={**corpo, "extra": 1}).status_code == 422
-    assert cliente.post(url, content=json.dumps(corpo), headers={"Content-Type": "text/plain"}).status_code == 422
-    assert cliente.post(url, json={"usuario": "P", "motivo": "x"}).status_code == 422   # sem "ativa"
-    assert conn.execute("SELECT ingestao_ativa FROM dashboard WHERE id = ?", (uuid(2),)).fetchone()[0] == 1
-
-    desligado = cliente.post(url, json={**corpo, "usuario": "  Pessoa Fictícia  "})
-    assert desligado.status_code == 200
-    assert (desligado.json()["item"]["situacao"], desligado.json()["item"]["ingestao_alterada_por"]) == (
-        "desligado", "Pessoa Fictícia")
-    linha = conn.execute("SELECT ingestao_ativa, ingestao_motivo FROM dashboard WHERE id = ?", (uuid(2),)).fetchone()
-    assert tuple(linha) == (0, "Projeto encerrado")
-
-
 def test_arquivos_gerados_ficam_fora_do_git(conn, qs, tmp_path):
     sincronizar(conn, [coletor(qs, tmp_path)], agora=T0)
     caminhos = ["data/" + a for a in arquivos(tmp_path)] + ["data/quicksight/.parcial/000/00_000.csv"]
@@ -1153,17 +1030,6 @@ def test_arquivos_gerados_ficam_fora_do_git(conn, qs, tmp_path):
     for caminho in caminhos:
         resultado = subprocess.run(["git", "check-ignore", "-q", caminho], cwd=RAIZ)
         assert resultado.returncode == 0, f"{caminho} não está ignorado pelo .gitignore"
-
-
-def test_fonte_quicksight_esta_na_config_com_coletor_real(config):
-    from sentinela.coletores import COLETORES_REAIS
-    from sentinela.seed import PENDENCIAS
-
-    assert COLETORES_REAIS["quicksight"] is ColetorQuickSight
-    quicksight = config.fontes["quicksight"]
-    assert (quicksight.chave_credencial, quicksight.origem_conhecida) == ("quicksight", True)
-    ColetorQuickSight("quicksight", quicksight)
-    assert "compliance_quicksight" not in {p["codigo"] for p in PENDENCIAS}
 
 
 # --- Firefox de verdade numa página local que imita o QuickSight ------------------------
@@ -1316,7 +1182,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.get
 @pytest.mark.navegador
 @pytest.mark.skipif(os.environ.get("SENTINELA_TESTE_NAVEGADOR") != "1", reason="defina SENTINELA_TESTE_NAVEGADOR=1")
 def test_firefox_exporta_csv_do_blob_numa_imitacao_do_quicksight(tmp_path):
-    from sentinela.quicksight.navegador import GANCHO_CSV, NavegadorQuickSight
+    from quicksight.navegador import GANCHO_CSV, NavegadorQuickSight
 
     pagina = tmp_path / "imitacao.html"
     pagina.write_text(PAGINA_IMITACAO, encoding="utf-8")
@@ -1392,6 +1258,15 @@ def test_firefox_exporta_csv_do_blob_numa_imitacao_do_quicksight(tmp_path):
     assert list((tmp_path / "downloads").iterdir()) == []
 
 
+def test_config_do_pacote_e_valida_e_monta_o_coletor():
+    from quicksight.__main__ import CONFIG_PADRAO, carregar_fonte
+
+    fonte = carregar_fonte(CONFIG_PADRAO)
+    assert fonte.chave_credencial == "quicksight"
+    assert [s.dashboard for s in ColetorQuickSight("quicksight", fonte).parametros.safras] == [
+        "[BSC] Resiliência de APIs", "[BSC] Produtos"]
+
+
 def test_progresso_mostra_o_dashboard_a_posicao_na_fila_e_os_erros(conn, tmp_path):
     erro = ErroQuickSight("O dashboard não carregou em 90 s")
     qs = QuickSightFalso({uuid(1): DashFalso("A Painel", {"": []}, erro_ao_abrir=erro),
@@ -1415,14 +1290,6 @@ def test_progresso_mostra_o_dashboard_a_posicao_na_fila_e_os_erros(conn, tmp_pat
     assert (eventos[-1]["status"], eventos[-1]["item"], eventos[-1]["item_etapa"]) == ("sucesso", None, None)
 
 
-@pytest.mark.parametrize("argumentos", [["--forcar"], ["--fonte", "mqd", "--forcar"]])
-def test_cli_so_forca_com_uma_fonte_que_tem_a_opcao(argumentos, capsys):
-    from sentinela.cli import main
-
-    assert main(["sync", *argumentos]) == 2
-    assert "--forcar precisa de --fonte com uma fonte que tenha essa opção" in capsys.readouterr().err
-
-
 # --- Duração por dashboard e por visual (#27) ----------------------------------------------------------------------
 
 FASES_CSV = {"desenho": 1.0, "menu": 2.0, "csv": 5.0, "leitura": 0.5}
@@ -1432,7 +1299,7 @@ def test_duracao_de_cada_visual_e_do_dashboard_fica_gravada(conn, tmp_path, capl
     """Abrir leva 30 s, cada bloco 2 s para vir à tela e cada pedido 8,5 s: o relógio falso anda com o navegador."""
     qs = QuickSightFalso({uuid(1): dash_pagamentos()}, minutos_por_dashboard=0.5, segundos_bloco=2.0,
                          tempos_csv=FASES_CSV)
-    caplog.set_level("INFO", logger="sentinela.quicksight.coletor")
+    caplog.set_level("INFO", logger="quicksight.coletor")
     sincronizar(conn, [coletor(qs, tmp_path)], agora=T0)
     visuais = {r["id"]: (r["situacao"], r["duracao_s"], json.loads(r["tempos"])) for r in conn.execute(
         "SELECT id, situacao, duracao_s, tempos FROM dashboard_visual")}
@@ -1484,27 +1351,6 @@ def test_retomada_traz_a_duracao_da_tentativa_anterior_e_nao_a_soma_no_dashboard
     assert visuais["Tabela A"] == (10.5, {"bloco": 2.0, **FASES_CSV, "gravacao": 0.0})   # o custo da 1ª tentativa
     assert visuais["Quebra"] == (1.0, {"bloco": 1.0, "gravacao": 0.0})
     assert conn.execute("SELECT duracao_s FROM dashboard WHERE id = ?", (uuid(5),)).fetchone()[0] == 1.0
-
-
-def test_api_da_tela_coletas_traz_o_ciclo_completo_e_a_reparticao(conn, caminho_db, tmp_path):
-    qs = QuickSightFalso({uuid(1): dash_pagamentos(), uuid(2): dash_unico()}, minutos_por_dashboard=0.5,
-                         segundos_bloco=2.0, tempos_csv=FASES_CSV)
-    antes = datetime.now(UTC).replace(microsecond=0) - timedelta(hours=1)
-    sincronizar(conn, [coletor(qs, tmp_path)], agora=antes)
-    cliente = _api_coletas(caminho_db, coletor(qs, tmp_path))
-    visao = cliente.get("/api/coletas/quicksight").json()
-    assert {i["id"]: i["duracao_s"] for i in visao["itens"]} == {uuid(1): 92.5, uuid(2): 40.5}
-    totais = visao["totais"]
-    assert (totais["duracao_ciclo_s"], totais["duracao_medidos"], totais["ligados"]) == (133.0, 2, 2)
-    detalhe = cliente.get(f"/api/coletas/quicksight/{uuid(1)}").json()
-    assert detalhe["item"]["tempos"]["csv"] == 25.0
-    por_visual = {v["id"]: (v["duracao_s"], v["tempos"]) for a in detalhe["abas"] for v in a["visuais"]}
-    assert por_visual[visual(1, 6).id] == (10.5, {"bloco": 2.0, **FASES_CSV, "gravacao": 0.0})
-    # O desligado sai do ciclo: o tamanho do ciclo é o dos dashboards que a coleta ainda percorre.
-    assert cliente.post(f"/api/coletas/quicksight/{uuid(2)}/ingestao",
-                        json={"ativa": False, "usuario": "Pessoa", "motivo": "teste"}).status_code == 200
-    totais = cliente.get("/api/coletas/quicksight").json()["totais"]
-    assert (totais["duracao_ciclo_s"], totais["duracao_medidos"], totais["ligados"]) == (92.5, 1, 1)
 
 
 # --- #36: a safra corrente --------------------------------------------------------
@@ -1771,3 +1617,35 @@ def test_visual_que_estava_sem_menu_espera_o_menu_so_1_s_menos_no_forcar(conn, t
     forcado.forcar = True
     sincronizar(conn, [forcado], agora=T0 + timedelta(days=8))
     assert sem_menu in qs.esperas_menu and set(qs.esperas_menu.values()) == {None}   # o Forçar refaz a medição
+
+
+# --- Linha de comando (python -m quicksight) -----------------------------------------------------------------------
+
+def test_cli_exporta_com_credencial_do_ambiente_e_mostra_a_situacao(qs, tmp_path, cofre, monkeypatch, capsys):
+    from quicksight.__main__ import main
+
+    monkeypatch.setattr("quicksight.coletor.NavegadorQuickSight", qs.fabrica)
+    monkeypatch.setenv("SENTINELA_QUICKSIGHT_CONTA", "conta-ficticia")
+    monkeypatch.setenv("SENTINELA_QUICKSIGHT_USUARIO", "usuario-ficticio")
+    monkeypatch.setenv("SENTINELA_QUICKSIGHT", SENHA)
+    dados = tmp_path / "dados"
+
+    assert main(["--dados", str(dados), "exportar"]) == 0
+    saida = capsys.readouterr()
+    assert "Concluído" in saida.err and "2 dashboards exportados" in saida.err
+    assert "Monitoramento Fictício: exportado em" in saida.out
+    assert SENHA not in saida.out + saida.err
+    assert (dados / "quicksight.db").exists()
+    assert any(p.suffix == ".csv" for p in (dados / "quicksight").rglob("*"))
+
+    assert main(["--dados", str(dados), "exportar", "-d", "monitoramento fictício"]) == 0   # nome sem caixa: força
+    assert "1 dashboards exportados" in capsys.readouterr().err
+
+
+def test_cli_sem_credencial_falha_sem_abrir_o_navegador(qs, tmp_path, cofre, monkeypatch, capsys):
+    from quicksight.__main__ import main
+
+    monkeypatch.setattr("quicksight.coletor.NavegadorQuickSight", qs.fabrica)
+    assert main(["--dados", str(tmp_path / "dados"), "exportar"]) == 1
+    assert "SENTINELA_QUICKSIGHT_CONTA" in capsys.readouterr().err
+    assert qs.aberturas == 0

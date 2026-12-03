@@ -69,11 +69,18 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from sentinela.banco import de_iso, para_iso
-from sentinela.coleta_metricas.orquestrador import ErroItemColeta, MetricasFonte, ResultadoColeta, informar_progresso
-from sentinela.config import FonteConfig, diretorio_dados
-from sentinela.credenciais import obter_credencial
-from sentinela.quicksight.navegador import (
+from quicksight.apoio import (
+    ErroItemColeta,
+    FonteConfig,
+    MetricasFonte,
+    ResultadoColeta,
+    de_iso,
+    diretorio_dados,
+    informar_progresso,
+    obter_credencial,
+    para_iso,
+)
+from quicksight.navegador import (
     CsvNaoChegou,
     DashboardListado,
     ErroQuickSight,
