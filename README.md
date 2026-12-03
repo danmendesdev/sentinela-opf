@@ -9,6 +9,7 @@ O sistema é definido por contratos: o catálogo fechado de fontes, o contrato d
 - [docs/spec.md](docs/spec.md): a fonte da verdade, com as decisões, o catálogo de fontes, a verificação, as evidências, as saídas e os itens ainda em aberto.
 - [contracts/](contracts/): um contrato por fonte, o repositório de evidências e os conectores de saída. Comece pelo [contracts/README.md](contracts/README.md).
 - [guides/](guides/README.md): o passo a passo para uma LLM construir o sync das fontes públicas, dos dashboards e do Service Desk, e a correlação dos chamados.
+- [src/quicksight/](src/quicksight/README.md): o código do v1 que obtém os dados do QuickSight (login, navegação e exportação), como referência.
 - [docs/screens/](docs/screens/README.md): as telas de referência da interface nova (D16), com dados fictícios.
 - [AGENTS.md](AGENTS.md): como trabalhar no repositório e o estado atual. Quem for continuar o trabalho, pessoa ou agente, começa por ele.
 

@@ -224,8 +224,8 @@ No QuickSight, uma única implementação de "obter" exporta os painéis, e cada
 
 Os contratos citam arquivos destes repositórios pelo caminho relativo à raiz de cada um:
 
-- **v1:** `danmendesdev/sentinela-opf-v1`, clonado em `~/dev/xpinc/sentinela-opf-v1`. Ver `docs/arquitetura.md` e as issues #20, #54 e #64 a #67. Não ler `data/` nem `config.local.yaml`: têm dados reais.
-- **App do Caetano:** `caetanopsn/openfinance-incident-intelligence`, clonado em `~/dev/xpinc/openfinance-incident-intelligence`. Ver `contracts/`, as ADRs 0021, 0028, 0036, 0040, 0044 e 0045 e o `docs/estado-atual.md`.
+- **v1:** `danmendesdev/sentinela-opf-v1`, clonado em `~/dev/sentinela-opf-v1`. Ver `docs/arquitetura.md` e as issues #20, #54 e #64 a #67. Não ler `data/` nem `config.local.yaml`: têm dados reais.
+- **App do Caetano:** `caetanopsn/openfinance-incident-intelligence`, clonado em `~/dev/openfinance-incident-intelligence`. Ver `contracts/`, as ADRs 0021, 0028, 0036, 0040, 0044 e 0045 e o `docs/estado-atual.md`.
 - **Análise dos dois repositórios** (23/11/2026): https://claude.ai/artifact/VaZie7iztbTgPMf1WKv2Zb. Só abre com o login do dono. Está desatualizada: recomenda manter dois apps separados, o que o D1 substituiu, e diz que a v1 #59 não existe, mas ela já foi feita. O que vale dela está nesta spec e nos contratos.
 
 ## 10. Achados no app do Caetano
