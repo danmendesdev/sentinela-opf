@@ -1,6 +1,0 @@
-# A saída do exportador é confidencial: CSVs, prints e o banco nunca vão ao Git.
-data/
-*.db
-__pycache__/
-*.egg-info/
-.venv/

@@ -1,0 +1,81 @@
+# Domínios de produto e macrogrupos regulatórios das famílias de API do diretório (#55).
+# A família fica no primeiro domínio (e no primeiro macrogrupo) cujo padrão casar, no estilo fnmatch, sem diferenciar
+# maiúsculas. A família que não casar com nenhum domínio fica em "Sem domínio" e aparece como observação no card do
+# diretório. Quem responde por cada rota (componente, squad, BU e hierarquia) não fica aqui: vem do catálogo interno e
+# de parametros.responsaveis do catálogo interno, na config local.
+#
+# Os produtos seguem o padrão do Open Finance Brasil (Investimentos > Fundos de investimento, Operações de crédito >
+# Empréstimos...). As famílias de um domínio com produtos são as dos produtos mais as próprias dele; a família que casar
+# só com as próprias aparece em "Outros". Dentro do domínio, a família fica no produto do padrão mais longo (o mais
+# específico) que casar, e os ids dos domínios e dos produtos não se repetem, porque dividem o endereço da tela (#/dominios/<id>).
+dominios:
+  - id: cadastro
+    nome: Dados cadastrais
+    familias: ["customers-*"]
+    produtos:
+      - {id: cadastro_pf, nome: Pessoa natural, familias: ["customers-personal*"]}
+      - {id: cadastro_pj, nome: Pessoa jurídica, familias: ["customers-business*"]}
+  - id: contas
+    nome: Contas
+    familias: [accounts, "opendata-accounts_*"]
+  - id: cartoes
+    nome: Cartão de crédito
+    familias: [credit-cards-accounts, "opendata-creditcards_*"]
+  - id: credito
+    nome: Operações de crédito
+    produtos:
+      - {id: emprestimos, nome: Empréstimos, familias: [loans, "opendata-loans_*"]}
+      - {id: financiamentos, nome: Financiamentos, familias: [financings, "opendata-financings_*"]}
+      - {id: direitos_creditorios, nome: Direitos creditórios descontados,
+         familias: [invoice-financings, "opendata-invoicefinancings_*"]}
+      - {id: adiantamento_depositantes, nome: Adiantamento a depositantes,
+         familias: [unarranged-accounts-overdraft, "opendata-unarranged*"]}
+  - id: investimentos
+    nome: Investimentos
+    familias: ["opendata-investments_*"]
+    produtos:
+      - {id: renda_fixa_bancaria, nome: Renda fixa bancária,
+         familias: [bank-fixed-incomes, opendata-investments_bank-fixed-incomes]}
+      - {id: renda_fixa_credito, nome: Renda fixa crédito,
+         familias: [credit-fixed-incomes, opendata-investments_credit-fixed-incomes]}
+      - {id: fundos, nome: Fundos de investimento, familias: [funds, opendata-investments_funds]}
+      - {id: tesouro_direto, nome: Títulos do Tesouro Direto,
+         familias: [treasure-titles, opendata-investments_treasure-titles]}
+      - {id: renda_variavel, nome: Renda variável, familias: [variable-incomes, opendata-investments_variable-incomes]}
+  - id: cambio
+    nome: Câmbio
+    familias: [exchanges, "opendata-exchange_*"]
+  - id: seguros
+    nome: Seguros, previdência e capitalização
+    produtos:
+      - {id: seguros_danos_pessoas, nome: Seguros, familias: ["insurance*", "opendata-insurance_*"]}
+      - {id: previdencia, nome: Previdência,
+         familias: ["insurance-pension-plan*", "insurance-life-pension*", "opendata-pension_*"]}
+      - {id: capitalizacao, nome: Capitalização, familias: ["insurance-capitalization-title*", "opendata-capitalization_*"]}
+  - id: pagamentos
+    nome: Pagamentos
+    familias: ["payments-*"]
+    produtos:
+      - {id: pix, nome: Pix, familias: [payments-consents, payments-pix]}
+      - {id: pagamentos_recorrentes, nome: Pagamentos recorrentes (Pix Automático),
+         familias: ["payments-recurring-*", "payments-pix-recurring-*", "automatic-payments*"]}
+      - {id: sem_redirecionamento, nome: Sem redirecionamento, familias: [enrollments]}
+  - id: consentimentos
+    nome: Consentimentos e resources
+    produtos:
+      - {id: consentimentos_dados, nome: Consentimentos, familias: [consents]}
+      - {id: resources, nome: Resources, familias: [resources]}
+  - id: plataforma
+    nome: Plataforma
+    produtos:
+      - {id: metricas_admin, nome: Métricas (admin), familias: [admin]}
+      - {id: discovery, nome: Status e indisponibilidades (discovery), familias: ["discovery*"]}
+# O acesso de cada família: pública (dados abertos e APIs comuns, sem consentimento do cliente) ou do cliente (exige o
+# consentimento). A família que casar com um destes padrões é pública; as demais são do cliente.
+acesso_publico: ["opendata-*", "discovery*", admin]
+macrogrupos:
+  - {id: dados_publicos, nome: Dados públicos, familias: ["opendata-*"]}
+  - {id: consentimentos, nome: Consentimentos e resources, familias: [consents, resources]}
+  - {id: pagamentos, nome: Pagamentos, familias: ["payments-*", enrollments]}
+  - {id: plataforma, nome: Plataforma, familias: [admin, "discovery*"]}
+  - {id: dados_cliente, nome: Dados do cliente, familias: ["*"]}

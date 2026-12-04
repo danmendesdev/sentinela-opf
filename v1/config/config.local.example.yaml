@@ -1,0 +1,33 @@
+# Config local (#41): os valores reais da instituição monitorada, que no Git é o Dream Bank fictício.
+#
+# O arquivo real fica em data/config.local.yaml, fora do Git. Copie este exemplo para lá e preencha:
+#   cp config/config.local.example.yaml data/config.local.yaml
+# Outro caminho: variável SENTINELA_CONFIG_LOCAL.
+#
+# - nomes_reais: os nomes (e números) que identificam a instituição. Nenhum arquivo versionado pode
+#   citá-los; o teste tests/test_fundacao.py confere, sem diferença de caixa, sempre que este arquivo existe.
+# - fontes.<id>.parametros: sobrescrevem, parâmetro a parâmetro, os de config/fontes.yaml. A fonte
+#   precisa existir lá, e a validação de cada coletor vale para o resultado (nome de segredo é recusado).
+nomes_reais:
+  - NOME REAL
+fontes:
+  diretorio:
+    parametros:
+      cnpjs_grupo_dream_bank:
+        - "11222333"
+  iqd:
+    parametros:
+      conglomerado: NOME REAL S.A.
+  portal_dados:
+    parametros:
+      conglomerado: NOME REAL
+  # #55: o componente que responde por cada rota do Open Finance, quando o catálogo interno (ADX) não traz a rota.
+  # A squad, a BU e a hierarquia (N1 a N5) vêm da ficha do componente no catálogo interno.
+  catalogo_interno:
+    parametros:
+      responsaveis:
+        familias:                   # família (ou padrão) -> componente: vale para todas as rotas da família
+          accounts: componente-contas
+          "opendata-*": componente-dados-abertos
+        rotas:                      # rota sem host (aceita *) -> componente: exceção dentro da família
+          "/open-banking/accounts/v2/accounts/*/transactions": componente-extrato

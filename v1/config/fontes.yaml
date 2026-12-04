@@ -1,0 +1,244 @@
+# Fontes monitoradas pelo Sentinela.
+# Só nomes, URLs e o nome da chave no cofre. Nenhum segredo entra aqui: a credencial
+# é lida do cofre do sistema (keyring) na hora da coleta.
+# URL vazia = ainda não confirmada; quem confirma é a issue do coletor da fonte.
+# `parametros` ajusta cada coletor; nomes que pareçam segredo são recusados.
+fontes:
+  catalogo_openapi:
+    nome: Catálogo OpenAPI
+    descricao: YAML da versão mais recente de cada API publicada no portal.
+    ordem: 10
+    urls:
+      portal: https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17367659
+    parametros:
+      pagina_especificacoes: "17367659"   # "Especificações de APIs"
+      max_downloads: 60                   # YAMLs baixados por sync
+
+  informes:
+    nome: Informes regulatórios
+    descricao: Informes do portal transformados em marcos com versão exigida e prazo.
+    ordem: 20
+    urls:
+      comunicados: https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17367115
+    parametros:
+      pagina_informes: "17367115"         # "Repositório de Informes"
+      max_downloads: 200                  # informes baixados por sync, do mais novo ao mais antigo
+
+  diretorio:
+    nome: Diretório de participantes
+    descricao: Participantes, marcas e endpoints cadastrados, com o grupo Dream Bank em destaque.
+    ordem: 30
+    urls:
+      participantes: https://data.directory.openbankingbrasil.org.br/participants
+    parametros:
+      cnpjs_grupo_dream_bank:             # raiz do CNPJ (8 dígitos) das empresas do grupo Dream Bank
+        - "11222333"                      # fictícia: as reais ficam em data/config.local.yaml
+
+  guia_ux:
+    nome: Guia de UX e jornadas
+    descricao: Jornadas de referência e boas práticas publicadas no guia de UX.
+    ordem: 40
+    urls:
+      guia: https://openfinancebrasil.atlassian.net/wiki/spaces/OF/pages/17378512
+    parametros:
+      pagina_guias: "17378512"            # "Diretrizes Técnicas e Operacionais": o coletor pega a versão mais nova do guia entre os filhos
+      max_paginas: 150                    # páginas baixadas por sync
+
+  service_desk:
+    nome: Service Desk
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Chamados do Service Desk do Open Finance, com anexos.
+    ordem: 50
+    chave_credencial: service_desk        # cofre: service_desk_usuario (login) e service_desk (senha)
+    urls:
+      api: https://servicedesk.openfinancebrasil.org.br/api/v1   # SysAid 24.4
+    parametros:
+      conta: obkbrasil        # accountID público, da página de login
+      max_anexos: 300         # downloads de anexo por sincronização
+
+  historico_chamados:
+    nome: Histórico de chamados
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Os chamados do Dream Bank no Service Desk desde 07/2024, encerrados inclusive, pelo painel Controle de Tickets do Service Desk (SysAid) do QuickSight; conferidos com a API do Service Desk nos abertos e usados no detalhe dos problemas que vêm de chamados, com o título, a descrição, a solução e as pessoas.
+    ordem: 55
+    depende_de: [quicksight]
+    parametros:
+      dashboard: Controle de Tickets do Service Desk (SysAid)   # painel lido do que o QuickSight já exportou
+
+  mqd:
+    nome: MQD
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Falhas do Motor de Qualidade de Dados, lidas dos anexos dos chamados.
+    ordem: 60
+    depende_de: [service_desk]
+    parametros:
+      item: "2.5"                         # item do Manual de Monitoramento do assunto
+      categorias:                         # chamados lidos: "categoria / subcategoria", comparados pelo começo
+        - Incidentes / Motor de Qualidade de Dados
+
+  fvp:
+    nome: FVP
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Falhas dos testes do FVP, lidas dos anexos dos chamados.
+    ordem: 70
+    depende_de: [service_desk]
+    parametros:
+      item: "2.2 II"                      # item do Manual de Monitoramento do assunto
+      categorias:
+        - Conformidade / Ferramenta de Validação em Produção
+
+  quicksight:
+    nome: Dashboards do QuickSight
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Inventário dos dashboards do QuickSight do Open Finance e o CSV de cada visual (base da #12 à #15).
+    ordem: 75
+    chave_credencial: quicksight          # cofre: quicksight_conta, quicksight_usuario e quicksight (senha)
+    parametros:                           # a ingestão de cada dashboard é ligada ou desligada na tela Coletas
+      dias_entre_exportacoes: 7           # validade da exportação; "forçar" a coleta ignora
+      minutos_por_sync: 30                # nenhum dashboard novo começa depois disso (fica para a próxima)
+      horas_retomada: 24                  # o dashboard que falhou retoma de onde parou por este tempo; 0 desliga
+      safras:                             # dashboards que escolhem a safra num controle: o mais novo é exportado de novo
+        - dashboard: "[BSC] Resiliência de APIs"
+          controle: Referência            # o painel publicado abre na safra fechada; o valor mais novo é o mês corrente
+          abas: [Tempo de Resposta, Disponibilidade, Sobrecarga]   # as abas dos itens 2.1 I, II e III
+          linhas_maximas: 3000            # só os visuais que tiveram até tantas linhas na exportação de sempre
+        - dashboard: "[BSC] Produtos"
+          controle: Referência            # a referência mais nova traz as semanas dos três meses até ela
+          abas: [Taxa de Conversão]       # a taxa semanal dos itens 2.6.2 I, II e III
+          visuais: [Taxa de Conversão, Total de Solicitações, _max_dt_execucao]   # a taxa, o peso e a publicação
+          variantes:                      # o painel abre no 2.6.2 I; cada item é escolhido e exportado
+            controle: Item Monitorado
+            valores: ["2.6.2 I - Dados de Clientes", "2.6.2 II - Pagamentos", "2.6.2 III - Vínculo"]
+
+  pcm:
+    nome: PCM
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Reportes à Plataforma de Coleta de Métricas, pelo painel do QuickSight e pelos chamados do Service Desk.
+    ordem: 80
+    depende_de: [quicksight, service_desk]
+    parametros:
+      item: "2.4"                         # item do Manual de Monitoramento do assunto
+      dashboard: Monitoramento Operacional PCM   # painel lido do que o QuickSight já exportou
+      categorias:                         # chamados lidos: "categoria / subcategoria", comparados pelo começo
+        - Incidentes / Plataforma de Coleta de Métricas
+        - Notificação / Plataforma de Coleta de Métricas
+      meta_d1: 95                         # % dos reportes até as 8h do dia seguinte
+      meta_d7: 99                         # % dos reportes em até 7 dias
+      dias_acompanhamento: 7              # o dia abaixo da meta fica aberto por este tempo
+      dias_aderencia: 30                  # janela da aderência, contada do dia mais recente do painel
+      tolerancia_divergencia: 0.5         # pontos percentuais aceitos entre o chamado e o painel
+
+  iqd:
+    nome: IQD
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Índice de Qualidade de Dados, pelo painel Motor de Qualidade de Dados do QuickSight, com os tickets do MQD conferidos com o Service Desk.
+    ordem: 90
+    depende_de: [quicksight, service_desk]
+    parametros:
+      item: "2.5"                         # item do Manual de Monitoramento do assunto
+      dashboard: Motor de Qualidade de Dados   # painel lido do que o QuickSight já exportou
+      conglomerado: DREAM BANK S.A.       # fictício: o nome real, como o painel o escreve, fica em data/config.local.yaml
+      meta: 95                            # % mínimo do IQD e do IQF de cada família
+      meses_acompanhamento: 3             # o mês abaixo da meta fica aberto por este tempo
+      meses_aderencia: 3                  # janela da aderência, contada do mês mais recente do painel
+      tolerancia_divergencia: 0.01        # pontos percentuais entre o IQD da instituição e o do conglomerado
+      categorias_tickets:                 # chamados do Service Desk conferidos com a aba Tickets MQD
+        - Incidentes / Motor de Qualidade de Dados
+        - Notificação / Motor de Qualidade de Dados
+
+  portal_dados:
+    nome: Veredito do Manual de Monitoramento
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: Veredito oficial de conformidade do Dream Bank por mês e por item do Manual de Monitoramento, pelo painel Painel Consolidador Métricas Regulatórias do QuickSight, conferido com o IQD e a PCM, e a prévia do mês corrente, calculada pelo Sentinela com a tabela de chamados do painel Monitoramento Preventivo, os reportes da PCM, a safra corrente do painel [BSC] Resiliência de APIs, a taxa de conversão semanal do painel [BSC] Produtos no 2.2, o diretório de participantes com as versões da tabela diária das desconformidades e os marcos das certificações e, no 2.5, o IQD publicado e a conta dos tickets do MQD.
+    ordem: 100
+    depende_de: [quicksight, service_desk]
+    parametros:
+      dashboard: Painel Consolidador Métricas Regulatórias   # painel lido do que o QuickSight já exportou
+      conglomerado: DREAM BANK            # fictício: o nome real, como o painel o escreve, fica em data/config.local.yaml
+      meses_aderencia: 3                  # janela da aderência, contada do mês mais recente do veredito
+      item_iqd: "2.5"                     # item conferido com o IQD
+      item_pcm: "2.4"                     # item conferido com os reportes à PCM e com prévia por eles
+      dashboard_previa: Monitoramento Preventivo   # tabela de chamados da prévia dos itens 2.3, 2.2 II e 2.6.1
+      meta_chamados: 0.8                  # 2.3: fração mínima dos chamados do mês dentro do SLA
+      dias_atencao: 3                     # o chamado aberto que vence em até tantos dias úteis pede atenção
+      dashboard_resiliencia: "[BSC] Resiliência de APIs"   # a safra fechada e a corrente dos itens 2.1 I, II e III
+      margem_disponibilidade: 0.0025      # 2.1 II: a API com a disponibilidade do mês até o limiar longo + isto pede atenção
+      dashboard_conversao: "[BSC] Produtos"   # a taxa de conversão semanal dos itens 2.6.2, na safra corrente
+      margem_conversao: 0.02              # 2.6.2: no mês em curso, a taxa até a tolerância + isto pede atenção
+
+  desconformidades:
+    nome: Gestão de desconformidades do Manual
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: O porquê de cada item do Manual de Monitoramento por mês, pelo painel Área de gestão de desconformidades 2.0 do QuickSight (Diretório, produção, marcos, modalidades, chamados e jornadas), conferido com o veredito oficial; as versões de API e as modalidades fora do prazo hoje viram incidentes.
+    ordem: 105
+    depende_de: [quicksight]
+    parametros:
+      dashboard: Área de gestão de desconformidades 2.0   # painel lido do que o QuickSight já exportou
+      conglomerados: [DREAM BANK]         # fictício: os nomes reais, como o painel os escreve, ficam em data/config.local.yaml
+      meses_aderencia: 3                  # janela da aderência, contada do mês mais recente do painel
+
+  planos_adequacao:
+    nome: Planos de adequação do Manual
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: O degrau da consequência de cada item do Manual de Monitoramento (relatório, plano de adequação e reiteração), pela tabela de ações da aba Acompanhamento de Cronograma do painel Indicadores de Monitoramento Regulatório e Governança Operacional - Participantes do QuickSight, conferida com o Service Desk; as entregas atrasadas dos planos em andamento viram incidentes.
+    ordem: 108
+    depende_de: [quicksight]
+    parametros:
+      dashboard: Indicadores de Monitoramento Regulatório e Governança Operacional - Participantes   # painel lido do que o QuickSight já exportou
+      instituicoes: [DREAM BANK]          # fictício: os nomes reais, como o painel os escreve, ficam em data/config.local.yaml
+      categoria_chamados: Monitoração e Gestão de Consequência   # categoria dos chamados de consequência no Service Desk
+
+  certificacoes:
+    nome: Certificações e publicações de APIs
+    tipo: interna                       # dado do Dream Bank, com login
+    descricao: As certificações e as publicações de API do Dream Bank por certificação e marco (situação no marco e hoje, testes e publicação), pelo Painel Geral de Certificações do QuickSight; as não conformes e as publicações pendentes depois do marco viram incidentes. Do ecossistema, só os totais.
+    ordem: 110
+    depende_de: [quicksight]
+    parametros:
+      dashboard: Painel Geral de Certificações   # painel lido do que o QuickSight já exportou
+      conglomerados: [DREAM BANK]         # fictício: os nomes reais, como o painel os escreve, ficam em data/config.local.yaml
+      dias_aviso: 30                      # marco a vencer em até N dias com o Dream Bank não conforme vira aviso no card
+
+  # #20: as fontes internas do Dream Bank, lidas dos exports em CSV em data/interno/<fonte>/ (o arquivo mais recente
+  # pelo nome). parametros.colunas mapeia o campo canônico para a coluna do export real, sem diferença de caixa. A
+  # pasta com o arquivo _exemplo é massa fictícia ("sentinela interno gerar").
+  catalogo_interno:
+    nome: Catálogo interno
+    tipo: interna                       # dado do Dream Bank
+    descricao: O CMDB dos componentes de software do Dream Bank (alimentado pelo ADX), com a rota, o método, a versão, a marca, o ambiente e o owner de cada um; base do cruzamento com o diretório e o catálogo do portal.
+    ordem: 120
+    parametros:
+      marcas: {}                          # nome da marca no CMDB -> nome no diretório, quando forem diferentes
+
+  dynatrace:
+    nome: Dynatrace
+    tipo: interna                       # dado do Dream Bank
+    descricao: As métricas de cada rota por dia (requisições, erros, disponibilidade e latência p95) e os problemas do Dynatrace; o problema aberto vira incidente do item 2.1 e a rota abaixo da meta de disponibilidade no último dia, aviso.
+    ordem: 130
+    depende_de: [catalogo_interno]
+    parametros:
+      item: "2.1"
+      meta_disponibilidade: 99.5          # %
+
+  servicenow:
+    nome: ServiceNow
+    tipo: interna                       # dado do Dream Bank
+    descricao: Os incidentes e as mudanças do ServiceNow; o incidente aberto vira incidente a triar e a mudança diz quando cada versão subiu.
+    ordem: 140
+    depende_de: [catalogo_interno]
+
+  archer:
+    nome: Archer
+    tipo: interna                       # dado do Dream Bank
+    descricao: Os riscos corporativos do Archer (id, título, descrição, owner, prazo e status), ligados aos itens do Manual de Monitoramento; o prazo vencido e o item com risco aberto no Sentinela sem risco corporativo viram aviso.
+    ordem: 150
+    depende_de: [catalogo_interno]
+    parametros:
+      vinculos: {}                        # id do risco no Archer -> itens do manual, ex.: {RSK-001: ["2.1"]}
+
+  cruzamento:
+    nome: Cruzamento interno × público
+    tipo: interna                       # dado do Dream Bank
+    descricao: O catálogo interno e as mudanças do ServiceNow cruzados com os informes (versão atrás do marco), o diretório (API ausente na marca) e o catálogo do portal (contrato divergente); com os dados reais, dá a aderência calculada dessas três fontes públicas.
+    ordem: 160
+    depende_de: [catalogo_interno]

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="sentinela-versao" content="{{versao_id}}">
+  <title>Sentinela OPF · Visão executiva</title>
+  <meta name="theme-color" content="#14203a">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="estilo.css?v={{versao_id}}">
+  <script src="tema.js?v={{versao_id}}"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside id="menu-lateral" class="menu">
+      <div class="marca">
+        <span class="marca-nome">Sentinela OPF</span><!--versao-->
+        <button id="menu-alternar" class="menu-alternar" type="button" aria-controls="menu-navegacao" aria-expanded="false"
+                aria-label="Abrir e fechar o menu">☰ Menu</button>
+      </div>
+      <nav id="menu-navegacao" class="menu-navegacao" aria-label="Navegação principal">
+        <ul>
+          <li><a class="item ativo" href="#/" data-menu="executiva" aria-current="page">Visão executiva</a></li>
+          <li><a class="item" href="#/conformidade" data-menu="conformidade">Conformidade</a></li>
+          <li><a class="item" href="#/qualidade" data-menu="qualidade">Qualidade do dado</a></li>
+          <li><a class="item" href="#/incidentes" data-menu="incidentes">Incidentes</a></li>
+          <li><a class="item" href="#/riscos" data-menu="riscos">Riscos e planos <span id="n-riscos" class="aba-numero"></span></a></li>
+          <li><a class="item" href="#/agenda" data-menu="agenda">Agenda regulatória</a></li>
+          <li><a class="item" href="#/dominio" data-menu="painel">Painel do domínio</a></li>
+          <li><a class="item" href="#/dominios" data-menu="dominios">Cobertura</a></li>
+          <li><a class="item" href="#/fontes" data-menu="fontes">Fontes</a></li>
+        </ul>
+      </nav>
+      <div class="tema menu-navegacao" role="group" aria-label="Tema da tela">
+        <span class="tema-rotulo">Tema</span>
+        <div class="tema-opcoes">
+          <button type="button" data-tema-opcao="auto" aria-pressed="true" title="Automático: segue o tema do sistema">Auto</button>
+          <button type="button" data-tema-opcao="claro" aria-pressed="false">Claro</button>
+          <button type="button" data-tema-opcao="escuro" aria-pressed="false">Escuro</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <div id="aviso" class="aviso" role="alert" hidden></div>
+
+      <form id="filtros-globais" class="filtros-globais" role="search" aria-label="Filtros globais">
+        <label id="fg-periodo-campo" class="campo">Período
+          <select id="fg-periodo"><option value="30d">30 dias</option></select>
+        </label>
+        <label id="fg-dominio-campo" class="campo">Domínio
+          <select id="fg-dominio"><option value="">Todos</option></select>
+        </label>
+        <label id="fg-bu-campo" class="campo" hidden>BU
+          <select id="fg-bu"><option value="">Todas</option></select>
+        </label>
+        <label id="fg-squad-campo" class="campo" hidden>Squad
+          <select id="fg-squad"><option value="">Todas</option></select>
+        </label>
+        <span id="fg-exemplo" class="selo exemplo" title="BU e squad vêm da massa de exemplo do catálogo interno" hidden>Exemplo</span>
+        <p id="fg-nota" class="fg-nota" aria-live="polite"></p>
+      </form>
+
+      <div id="tela-executiva" class="tela">
+        <header class="topo">
+          <div>
+            <h1>Visão executiva</h1>
+            <p id="e-atualizado-em" class="atualizado">Carregando…</p>
+          </div>
+        </header>
+
+        <p id="e-situacao" class="nota" aria-live="polite"></p>
+        <div id="e-indicadores"></div>
+
+        <h2 class="titulo-secao-executiva">Saúde geral da plataforma</h2>
+        <section id="e-bacen" class="placar saude-bacen" aria-label="Monitoramento BACEN"></section>
+        <section class="placar fontes-executiva" aria-label="Completude das fontes">
+          <div id="e-placar" class="fontes-cabecalho" aria-live="polite"></div>
+          <div id="e-grade" class="ladrilhos"></div>
+        </section>
+
+        <h2 class="titulo-secao-executiva">Prioridades do trimestre</h2>
+        <div id="e-prioridades"></div>
+      </div>
+
+      <div id="tela-conformidade" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Conformidade</h1>
+            <p id="cf-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <div id="cf-conteudo" class="conformidade-conteudo"></div>
+        <section id="e-manual" class="placar manual" aria-label="Monitoramento BACEN" aria-live="polite"></section>
+      </div>
+
+      <div id="tela-qualidade" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Qualidade do dado</h1>
+            <p id="qd-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <div id="qd-conteudo" class="conformidade-conteudo"></div>
+      </div>
+
+      <div id="tela-incidentes" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Incidentes</h1>
+            <p id="iv-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <nav class="abas" aria-label="Abas de incidentes">
+          <a class="aba ativa" href="#/incidentes" aria-current="page">Visão</a>
+          <a class="aba" href="#/incidentes/problemas">Problemas</a>
+          <a class="aba" href="#/incidentes/lista">Incidentes</a>
+          <a class="aba" href="#/incidentes/triar">A triar</a>
+        </nav>
+        <div id="iv-conteudo" class="conformidade-conteudo"></div>
+      </div>
+
+      <div id="tela-agenda" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Agenda regulatória</h1>
+            <p id="ag-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <div id="ag-conteudo" class="conformidade-conteudo"></div>
+      </div>
+
+      <div id="tela-painel-dominio" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1 id="pd-titulo">Painel do domínio</h1>
+            <p id="pd-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <nav id="pd-abas" class="abas" aria-label="Abas do painel do domínio"></nav>
+        <div id="pd-conteudo" class="conformidade-conteudo"></div>
+      </div>
+
+      <div id="tela-operacional" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Fontes</h1>
+            <p id="atualizado-em" class="atualizado">Carregando…</p>
+          </div>
+          <button id="btn-sync" class="btn-primario" type="button">Sincronizar tudo</button>
+        </header>
+        <nav class="abas" aria-label="Abas de fontes">
+          <a class="aba ativa" href="#/fontes" aria-current="page">Visão operacional</a>
+          <a class="aba" href="#/fontes/coletas">Coletas</a>
+        </nav>
+
+        <section id="painel-sync" class="painel" aria-live="polite" hidden>
+          <div class="painel-cabecalho">
+            <h2>Sincronização</h2>
+            <button id="btn-fechar-sync" class="btn-texto" type="button" hidden>Fechar</button>
+          </div>
+          <p id="sync-resumo" class="sync-resumo"></p>
+          <div id="sync-barra-geral"></div>
+          <p class="sync-dica">O andamento de cada fonte aparece no próprio card.</p>
+        </section>
+
+        <section class="filtros" aria-label="Filtros">
+          <label class="campo">
+            <span>Buscar fonte</span>
+            <input id="f-busca" type="search" placeholder="Nome da fonte" autocomplete="off">
+          </label>
+          <label class="campo">
+            <span>Semáforo</span>
+            <select id="f-semaforo">
+              <option value="todos">Todos</option>
+              <option value="verde">Verde</option>
+              <option value="amarelo">Atenção</option>
+              <option value="vermelho">Crítico</option>
+              <option value="cinza">Sem medição</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="indicadores" class="indicadores auto" aria-label="Indicadores"></section>
+
+        <div id="vazio" class="vazio" hidden></div>
+        <div id="grade" class="grupos-operacional"></div>
+
+        <dialog id="detalhe-fonte" class="gaveta" aria-labelledby="gaveta-titulo">
+          <header class="gaveta-cabecalho">
+            <h2 id="gaveta-titulo">Fonte</h2>
+            <button id="gaveta-fechar" class="btn-fechar" type="button" aria-label="Fechar o detalhe">×</button>
+          </header>
+          <div id="gaveta-conteudo" class="gaveta-conteudo"></div>
+        </dialog>
+
+        <section id="painel-pendencias" class="painel" hidden>
+          <h2>Pendências</h2>
+          <ul id="pendencias" class="pendencias"></ul>
+        </section>
+      </div>
+
+      <div id="tela-problemas" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1 id="rp-titulo">Incidentes</h1>
+            <p id="rp-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+
+        <nav id="abas-incidentes" class="abas" aria-label="Abas de incidentes">
+          <a class="aba" href="#/incidentes">Visão</a>
+          <a class="aba" href="#/incidentes/problemas" data-aba="problemas">Problemas <span id="n-problemas" class="aba-numero"></span></a>
+          <a class="aba" href="#/incidentes/lista" data-aba="incidentes">Incidentes <span id="n-incidentes" class="aba-numero"></span></a>
+          <a class="aba" href="#/incidentes/triar" data-aba="triar">A triar <span id="n-triar" class="aba-numero"></span></a>
+        </nav>
+
+        <section id="aba-riscos" class="painel-aba" aria-label="Riscos" hidden>
+          <p class="descricao">O risco é a chance de um item do Manual de Monitoramento fechar não conforme. Ele vem do veredito, da prévia do mês, dos problemas antigos, grandes ou reincidentes do item, ou de quem o abriu à mão. O número da aba conta os abertos sem aceite.</p>
+          <div class="filtros" role="group" aria-label="Filtros de riscos">
+            <label class="campo">
+              <span>Item do manual</span>
+              <select id="r-item" data-filtro="item"><option value="">Todos</option></select>
+            </label>
+            <label class="campo">
+              <span>Condição</span>
+              <select id="r-condicao" data-filtro="condicao">
+                <option value="">Todas</option>
+                <option value="veredito">Veredito</option>
+                <option value="previa">Prévia do mês</option>
+                <option value="plano">Plano de adequação</option>
+                <option value="problema">Problemas do item</option>
+                <option value="manual">Aberto à mão</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Situação</span>
+              <select id="r-status" data-filtro="status">
+                <option value="aberto">Abertos (com os aceitos)</option>
+                <option value="resolvido">Resolvidos</option>
+                <option value="fechado">Fechados</option>
+                <option value="todos">Todas</option>
+              </select>
+            </label>
+            <button id="r-limpar" class="btn-texto" type="button">Limpar filtros</button>
+          </div>
+          <div id="r-indicadores" class="indicadores" aria-label="Totais de riscos"></div>
+          <div id="r-vazio" class="vazio" hidden></div>
+          <div id="r-lista" class="riscos-por-item"></div>
+        </section>
+
+        <section id="aba-problemas" class="painel-aba" aria-label="Problemas" hidden>
+          <p class="descricao">O problema é a causa: junta os incidentes de uma mesma falha, dados pela coleta ou pela triagem.</p>
+          <div class="filtros" role="group" aria-label="Filtros de problemas">
+            <label class="campo">
+              <span>Fonte</span>
+              <select id="p-origem" data-filtro="origem"><option value="">Todas</option></select>
+            </label>
+            <label class="campo">
+              <span>Item do manual</span>
+              <select id="p-item" data-filtro="item"><option value="">Todos</option></select>
+            </label>
+            <label class="campo">
+              <span>Família de API</span>
+              <select id="p-familia" data-filtro="familia"><option value="">Todas</option></select>
+            </label>
+            <label class="campo">
+              <span>Marca</span>
+              <select id="p-marca" data-filtro="marca"><option value="">Todas</option></select>
+            </label>
+            <label class="campo">
+              <span>Situação</span>
+              <select id="p-status" data-filtro="status">
+                <option value="aberto">Abertos</option>
+                <option value="resolvido">Resolvidos</option>
+                <option value="fechado">Fechados</option>
+                <option value="todos">Todas</option>
+              </select>
+            </label>
+            <label class="campo campo-largo">
+              <span>Nome, rota, falha ou número</span>
+              <input id="p-texto" data-filtro="texto" type="search" placeholder="Ex.: /consents, timeout, #41" autocomplete="off">
+            </label>
+            <label class="campo">
+              <span>Ordenar por</span>
+              <select id="p-ordem" data-filtro="ordem">
+                <option value="prazo">Prazo mais próximo</option>
+                <option value="recente">Ocorrência mais recente</option>
+                <option value="incidentes">Mais incidentes abertos</option>
+                <option value="antigo">Aberto há mais tempo</option>
+              </select>
+            </label>
+            <button id="p-limpar" class="btn-texto" type="button">Limpar filtros</button>
+          </div>
+          <div id="p-indicadores" class="indicadores" aria-label="Totais da lista de problemas"></div>
+          <div id="p-vazio" class="vazio" hidden></div>
+          <div id="p-lista" class="tabela-rolagem" hidden></div>
+          <p id="p-limite" class="nota-limite" hidden></p>
+        </section>
+
+        <section id="aba-incidentes" class="painel-aba" aria-label="Incidentes" hidden>
+          <p class="descricao">O incidente é cada ocorrência que a coleta viu: um chamado, um log com falha, um dia abaixo da meta. Ele fica num problema ou, sem causa conhecida, a triar.</p>
+          <div class="filtros" role="group" aria-label="Filtros de incidentes">
+            <label class="campo">
+              <span>Fonte</span>
+              <select id="i-origem" data-filtro="origem"><option value="">Todas</option></select>
+            </label>
+            <label class="campo">
+              <span>Triagem</span>
+              <select id="i-situacao" data-filtro="situacao">
+                <option value="todos">Triados e a triar</option>
+                <option value="triado">Só os triados</option>
+                <option value="a_triar">Só os a triar</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span>Situação</span>
+              <select id="i-status" data-filtro="status">
+                <option value="aberto">Abertos</option>
+                <option value="resolvido">Resolvidos</option>
+                <option value="todos">Todas</option>
+              </select>
+            </label>
+            <label class="campo campo-largo">
+              <span>Nome, rota, referência ou número</span>
+              <input id="i-texto" data-filtro="texto" type="search" placeholder="Ex.: chamado:1234, VPN, #41" autocomplete="off">
+            </label>
+            <label class="campo campo-check">
+              <input id="i-prazo" data-filtro="prazo" type="checkbox" value="vencido">
+              <span>Só prazo vencido</span>
+            </label>
+            <button id="i-limpar" class="btn-texto" type="button">Limpar filtros</button>
+          </div>
+          <p id="i-filtro-problema" class="filtro-fixo" hidden></p>
+          <div id="i-indicadores" class="indicadores" aria-label="Totais de incidentes"></div>
+          <div id="i-vazio" class="vazio" hidden></div>
+          <div id="i-lista" class="tabela-rolagem" hidden></div>
+          <p id="i-limite" class="nota-limite" hidden></p>
+        </section>
+
+        <section id="aba-triar" class="painel-aba" aria-label="A triar" hidden>
+          <p class="descricao">Os incidentes sem causa conhecida, o prazo mais próximo primeiro. Marque os da mesma fonte e junte num problema; a regra de triagem faz o mesmo com os próximos que chegarem.</p>
+          <div class="filtros" role="group" aria-label="Filtros dos incidentes a triar">
+            <label class="campo">
+              <span>Fonte</span>
+              <select id="t-origem" data-filtro="origem"><option value="">Todas</option></select>
+            </label>
+            <label class="campo campo-largo">
+              <span>Nome, rota ou referência</span>
+              <input id="t-texto" data-filtro="texto" type="search" placeholder="Ex.: VPN, acesso, chamado:1234" autocomplete="off">
+            </label>
+            <button id="t-limpar" class="btn-texto" type="button">Limpar filtros</button>
+          </div>
+          <p id="t-retorno" class="retorno" role="status" hidden></p>
+
+          <section id="t-barra" class="painel barra-triagem" aria-labelledby="t-barra-titulo">
+            <h2 id="t-barra-titulo">Juntar os selecionados num problema</h2>
+            <p id="t-selecao" class="descricao" aria-live="polite"></p>
+            <form id="t-form" class="form-acao form-triagem" novalidate>
+              <fieldset class="opcoes-destino">
+                <legend>Destino</legend>
+                <label class="campo-check"><input id="t-destino-existente" type="radio" name="destino" value="existente" checked><span>Um problema aberto da mesma fonte</span></label>
+                <label class="campo-check"><input id="t-destino-novo" type="radio" name="destino" value="novo"><span>Um problema novo</span></label>
+              </fieldset>
+              <div id="t-existente" class="grupo-campos">
+                <label class="campo">
+                  <span>Buscar pelo nome</span>
+                  <input id="t-busca" type="search" maxlength="200" autocomplete="off" placeholder="Parte do nome do problema">
+                </label>
+                <label class="campo">
+                  <span>Problema</span>
+                  <select id="t-problema" name="problema_id"><option value="">Selecione os incidentes primeiro</option></select>
+                </label>
+              </div>
+              <div id="t-novo" class="grupo-campos" hidden>
+                <label class="campo">
+                  <span>Nome do problema (a causa)</span>
+                  <input id="t-nome" name="titulo" type="text" maxlength="200" autocomplete="off">
+                </label>
+                <label id="t-item-campo" class="campo" data-campo-item="com-fora" data-rotulo="Item do manual"></label>
+              </div>
+              <label class="campo-check"><input id="t-regra" type="checkbox" name="com_regra"><span>Salvar como regra: os próximos incidentes da fonte que casarem vão direto para este problema</span></label>
+              <div id="t-regra-campos" class="grupo-campos" hidden>
+                <label class="campo">
+                  <span>Título contém</span>
+                  <input id="t-regra-texto" name="regra_texto" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: VPN">
+                </label>
+                <label class="campo">
+                  <span>Categoria (opcional)</span>
+                  <input id="t-regra-categoria" name="regra_categoria" type="text" maxlength="300" autocomplete="off">
+                </label>
+                <div id="t-previa" class="previa-regra" aria-live="polite"></div>
+              </div>
+              <label class="campo">
+                <span>Seu nome</span>
+                <input id="t-usuario" name="usuario" type="text" maxlength="80" autocomplete="name">
+              </label>
+              <label class="campo">
+                <span>Motivo (opcional)</span>
+                <textarea id="t-motivo" name="motivo" rows="2" maxlength="2000"></textarea>
+              </label>
+              <p id="t-erro" class="erro-form" role="alert" hidden></p>
+              <div class="form-botoes">
+                <button id="t-enviar" type="submit" class="btn-primario" disabled>Juntar</button>
+                <button id="t-limpar-selecao" type="button" class="btn-texto">Limpar a seleção</button>
+              </div>
+            </form>
+          </section>
+
+          <div id="t-vazio" class="vazio" hidden></div>
+          <div id="t-lista" class="tabela-rolagem" hidden></div>
+          <p id="t-limite" class="nota-limite" hidden></p>
+
+          <section class="painel" aria-labelledby="t-regras-titulo">
+            <h2 id="t-regras-titulo">Regras de triagem</h2>
+            <p class="descricao">A regra pega o incidente novo, ainda sem decisão, da mesma fonte, cujo título contém o texto e, se houver categoria, cuja rota é a categoria ou fica dentro dela (ex.: a categoria Acesso pega Acesso / VPN). Desligar a regra não desfaz o que ela já triou.</p>
+            <div id="t-regras"></div>
+            <div id="t-regra-acao"></div>
+          </section>
+        </section>
+      </div>
+
+      <div id="tela-coletas" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Fontes</h1>
+            <p class="atualizado">O detalhe dos cards: o que cada coleta enxerga e o que falhou, item a item.</p>
+          </div>
+        </header>
+        <nav class="abas" aria-label="Abas de fontes">
+          <a class="aba" href="#/fontes">Visão operacional</a>
+          <a class="aba ativa" href="#/fontes/coletas" aria-current="page">Coletas</a>
+        </nav>
+        <div id="c-conteudo" class="coletas"></div>
+      </div>
+
+      <div id="tela-item-coleta" class="tela" hidden>
+        <nav class="trilha" aria-label="Caminho"><a id="ci-voltar" href="#/fontes/coletas">← Coletas</a></nav>
+        <div id="ci-conteudo"></div>
+      </div>
+
+      <div id="tela-dominios" class="tela" hidden>
+        <header class="topo">
+          <div>
+            <h1>Cobertura</h1>
+            <p id="dm-situacao" class="atualizado" aria-live="polite">Carregando…</p>
+          </div>
+        </header>
+        <div id="dm-cobertura" class="coletas"></div>
+        <div id="dm-conteudo" class="coletas"></div>
+        <dialog id="gaveta-dominio" class="gaveta gaveta-larga" aria-labelledby="gaveta-dominio-titulo">
+          <header class="gaveta-cabecalho">
+            <h2 id="gaveta-dominio-titulo">Domínio</h2>
+            <button id="gaveta-dominio-fechar" class="btn-fechar" type="button" aria-label="Fechar as rotas do domínio">×</button>
+          </header>
+          <div id="gaveta-dominio-conteudo" class="gaveta-conteudo"></div>
+        </dialog>
+      </div>
+
+      <div id="tela-item-manual" class="tela" hidden>
+        <nav class="trilha" aria-label="Caminho"><a href="#/conformidade">← Conformidade</a></nav>
+        <div id="im-conteudo" class="detalhe"></div>
+      </div>
+
+      <div id="tela-detalhe" class="tela" hidden>
+        <nav class="trilha" aria-label="Caminho"><a id="d-voltar" href="#/incidentes/problemas">← Incidentes</a></nav>
+        <div id="d-conteudo" class="detalhe"></div>
+      </div>
+
+      <div id="tela-risco" class="tela" hidden>
+        <nav class="trilha" aria-label="Caminho"><a id="rd-voltar" href="#/riscos">← Riscos e planos</a></nav>
+        <div id="rd-conteudo" class="detalhe"></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v={{versao_id}}"></script>
+  <script src="problemas.js?v={{versao_id}}"></script>
+  <script src="coletas.js?v={{versao_id}}"></script>
+  <script src="dominios.js?v={{versao_id}}"></script>
+  <script src="portal.js?v={{versao_id}}"></script>
+  <script src="conformidade.js?v={{versao_id}}"></script>
+  <script src="qualidade.js?v={{versao_id}}"></script>
+  <script src="incidentes.js?v={{versao_id}}"></script>
+  <script src="agenda.js?v={{versao_id}}"></script>
+  <script src="executiva.js?v={{versao_id}}"></script>
+  <script src="painel.js?v={{versao_id}}"></script>
+</body>
+</html>

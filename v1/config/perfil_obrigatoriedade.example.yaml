@@ -1,0 +1,25 @@
+# Perfil de obrigatoriedade por marca e família de API (#7).
+#
+# É dado interno do Dream Bank: o arquivo real fica em data/perfil_obrigatoriedade.yaml,
+# fora do Git. Copie este exemplo para lá e preencha à mão:
+#   cp config/perfil_obrigatoriedade.example.yaml data/perfil_obrigatoriedade.yaml
+#
+# A cada sync do diretório, o arquivo é validado e espelhado na tabela
+# perfil_obrigatoriedade. Arquivo inválido faz a coleta do diretório falhar com o erro.
+#
+# - marca: o nome da marca como aparece no diretório (CustomerFriendlyName) ou o
+#   AuthorisationServerId. Precisa ser uma marca do grupo Dream Bank.
+# - familias: família de API como aparece no diretório (ApiFamilyType, ex.: accounts,
+#   loans, payments-pix) -> obrigatoria | opcional | nao_se_aplica.
+# - observacao: texto livre, opcional.
+#
+# Os nomes abaixo são fictícios.
+marcas:
+  - marca: Marca Exemplo
+    familias:
+      accounts: obrigatoria
+      credit-cards-accounts: obrigatoria
+      loans: opcional
+      payments-pix: obrigatoria
+      exchanges: nao_se_aplica
+    observacao: Exemplo fictício.

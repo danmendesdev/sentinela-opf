@@ -1,0 +1,22 @@
+# Perfil padrão de obrigatoriedade das famílias de API do Dream Bank (#61), pelo segmento.
+#
+# Fonte: Resolução Conjunta nº 1/2020 (CMN e BCB), art. 6º, com as alterações posteriores. As instituições dos
+# segmentos S1 e S2 participam obrigatoriamente do Open Finance e compartilham os dados dos produtos e serviços que
+# oferecem; as detentoras de conta oferecem também a iniciação de pagamento. O Dream Bank participa como obrigatório.
+#
+# - obrigatoria: exigidas sempre (a plataforma, o consentimento e os dados cadastrais);
+# - se_ofertada: exigidas quando o Dream Bank oferece o produto, ou seja, quando declara no diretório alguma família do
+#   mesmo produto de config/dominios.yaml (ou do mesmo domínio, se ele não tem produtos) e, na família de um público
+#   só (personal ou business no nome), do mesmo público;
+# - nao_se_aplica: nunca exigidas;
+# - a família que não casar com nenhum padrão, ou que for de "Sem domínio", é opcional.
+# Os padrões são no estilo fnmatch, sem diferenciar maiúsculas, e a primeira lista que casar vale, nesta ordem:
+# nao_se_aplica, obrigatoria, se_ofertada.
+#
+# O perfil por marca (data/perfil_obrigatoriedade.yaml, fora do Git, #7) vale antes deste: a família obrigatória em
+# alguma marca é exigida, e a que todas as marcas que a citam marcam como não se aplica deixa de ser.
+segmento: S1 e S2 (participação obrigatória)
+fonte: Resolução Conjunta nº 1/2020, art. 6º
+obrigatoria: [consents, resources, "customers-*", admin, "discovery*"]
+se_ofertada: ["*"]
+nao_se_aplica: []

@@ -1,0 +1,19 @@
+# Serviço systemd do usuário. Instalação, na raiz do repositório:
+#   ln -sfn "$PWD" ~/.local/share/sentinela-opf      # caminho estável, qualquer que seja a pasta do clone
+#   cp deploy/sentinela-opf.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now sentinela-opf
+# Sobe no boot sem login quando o linger está ativo (loginctl enable-linger "$USER").
+[Unit]
+Description=Sentinela OPF (tela executiva)
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/sentinela-opf
+ExecStart=%h/.local/share/sentinela-opf/start.sh
+Environment=SENTINELA_PORTA=8765
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

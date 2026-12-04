@@ -1,0 +1,54 @@
+# Classes dos incidentes na tela Incidentes e recorrência (#59): o funil e a evolução mensal.
+# Versionado: só nomes de origem, de tipo de detecção, de categoria do Service Desk e palavras genéricas do título.
+#
+# Cada item (incidente do Sentinela, chamado do Service Desk ou incidente do ServiceNow) cai na classe da primeira regra
+# que casar; sem regra, fica em "Outras". Numa regra, todos os campos informados precisam casar:
+# - origem: a origem da detecção (mqd, fvp, pcm, dynatrace...), "service_desk" para o chamado e "servicenow" para o
+#   incidente do ServiceNow, no estilo fnmatch;
+# - tipo: o tipo da detecção, no estilo fnmatch, sem diferenciar maiúsculas;
+# - categoria: a categoria do chamado, "Categoria / Subcategoria / Terceiro nível", no estilo fnmatch, sem diferenciar
+#   maiúsculas;
+# - texto: uma ou mais palavras; casa quando o título tem alguma delas, sem diferenciar maiúsculas.
+# A classe "outras" pode ser usada numa regra para tirar um caso de uma regra mais larga que vem depois.
+classes:
+  - id: falha_api
+    nome: Falha na API
+  - id: degradacao
+    nome: Degradação de desempenho
+  - id: indisponibilidade
+    nome: Indisponibilidade
+
+regras:
+  # chamados: a categoria diz a classe
+  - classe: indisponibilidade
+    categoria: "* / * / Indisponibilidade*"
+  - classe: degradacao
+    categoria: "* / * / Lentidão*"
+  # qualquer fonte: o título diz a classe
+  - classe: indisponibilidade
+    texto: [indisponib, indisponív, indisponiv, fora do ar, unavailab, availability]
+  - classe: degradacao
+    texto: [lentid, degrada, latência, latencia, tempo de resposta, response time, slowdown]
+  # chamados de erro na API ou nos dados que ela entrega
+  - classe: falha_api
+    categoria: "Incidentes / APIs / *"
+  - classe: falha_api
+    categoria: "Erro na Jornada ou Dados / *"
+  - classe: falha_api
+    categoria: "Incidentes / Motor de Qualidade de Dados / *"
+  - classe: falha_api
+    categoria: "Incidentes / Plataforma de Coleta de Métricas / Erros de Desconformidade*"
+  - classe: falha_api
+    categoria: "Conformidade / Correções Necessárias em APIs / *"
+  # detecções do Sentinela: as falhas de campo dos logs, o contrato divergente e os problemas do monitoramento
+  - classe: falha_api
+    origem: mqd
+  - classe: falha_api
+    origem: fvp
+  - classe: falha_api
+    origem: cruzamento
+    tipo: contrato_divergente
+  - classe: falha_api
+    origem: dynatrace
+  - classe: falha_api
+    origem: servicenow
