@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início do time · Contas</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0B}a:hover{color:#2650E8}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#45474D;text-decoration:none;font-size:14px}
+.nav a:hover{background:#F0F0EE;color:#0A0A0B}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px}
+.t th,.t td{border-bottom:1px solid #EFEFED;padding:13px 16px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:500;color:#6B6E76;background:#FAFAF9}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Geist, Inter, system-ui, sans-serif; color: #0A0A0B; background: #FFFFFF">
+
+<aside style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; background: #FAFAF9; border-right: 1px solid #E8E8E6; padding: 20px 14px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+<div style="width: 26px; height: 26px; border-radius: 7px; background: #0A0A0B; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">OF</div>
+<span style="font-weight: 600; font-size: 15px">Plataforma OPF</span>
+</div>
+<button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: #FFFFFF; border: 1px solid #E8E8E6; border-radius: 10px; padding: 10px 12px; font: inherit; text-align: left; cursor: pointer; min-height: 44px">
+<span><span style="display: block; font-size: 14px; font-weight: 600">Time de Contas</span><span style="display: block; font-size: 12px; color: #6B6E76">Produtos Bancários</span></span>
+<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"></path></svg>
+</button>
+<nav class="nav" aria-label="Principal" style="display: flex; flex-direction: column; gap: 2px">
+<a href="Main.dc.html" style="background: #FFFFFF; color: #0A0A0B; font-weight: 600; box-shadow: 0 0 0 1px #E8E8E6"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5V16H3z"></path></svg>Início</a>
+<a href="Cadastro.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"></path></svg>Cadastro</a>
+<a href="Massa.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.5"></ellipse><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"></path></svg>Massa de dados</a>
+<a href="Rodada.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l10 6-10 6z"></path></svg>Rodadas</a>
+<a href="Paridade.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-3-3M16 13H4l3 3"></path></svg>Paridade</a>
+</nav>
+<div class="nav" style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #6B6E76; padding: 0 10px 4px; font-weight: 500">Governança</span>
+<a href="Executiva.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V10M10 16V4M16 16v-6"></path></svg>Visão executiva</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h4.5A1.5 1.5 0 0110 6v10a1.5 1.5 0 00-1.5-1.5H4zM16 4.5h-4.5A1.5 1.5 0 0010 6v10a1.5 1.5 0 011.5-1.5H16z"></path></svg>Playbook de Contas</a>
+</div>
+<span style="margin-top: auto; align-self: flex-start; font-size: 12px; color: #6B6E76; border: 1px dashed #CFCFCB; padding: 4px 10px; border-radius: 99px">Dados simulados</span>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1200px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<p style="margin: 0 0 6px; font-size: 13px; color: #6B6E76">Última rodada há 18 min · #1842</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.025em">Olá, time de Contas</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Cadastro.dc.html" style="text-decoration: none; border: 1px solid #E0E0DD; background: #FFFFFF; padding: 11px 16px; border-radius: 9px; font-size: 14px; font-weight: 500">Cadastrar endpoint</a>
+<a href="Massa.dc.html" style="text-decoration: none; background: #0A0A0B; color: #FFFFFF; padding: 11px 18px; border-radius: 9px; font-size: 14px; font-weight: 500">Rodar validação</a>
+</div>
+</div>
+
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 28px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center">
+<div style="flex: none; width: 132px; height: 132px; border-radius: 99px; background: conic-gradient(#2650E8 0 72%, #ECECEA 72% 100%); display: flex; align-items: center; justify-content: center">
+<div style="width: 108px; height: 108px; border-radius: 99px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em">72%</span>
+<span style="font-size: 12px; color: #6B6E76">pronto</span>
+</div>
+</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.015em">Faltam 3 pendências para o go-live</h2>
+<p style="margin: 6px 0 16px; font-size: 14px; color: #55575E">Em ordem de criticidade, conforme o playbook de Contas.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<a href="Rodada.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 10px 12px; border-radius: 9px; background: #FCE8E6"><span style="width: 8px; height: 8px; border-radius: 99px; background: #B3261E; flex: none"></span><span style="flex: 1">GET /transactions: 2 falhas de contrato e P95 interna acima da meta</span><span style="color: #B3261E; font-weight: 500">Ver</span></a>
+<a href="Rodada.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 10px 12px; border-radius: 9px; background: #FDF3DC"><span style="width: 8px; height: 8px; border-radius: 99px; background: #B57400; flex: none"></span><span style="flex: 1">GET /transactions-current: enum fora do padrão</span><span style="color: #8A5300; font-weight: 500">Ver</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 10px 12px; border-radius: 9px; background: #F4F4F2"><span style="width: 8px; height: 8px; border-radius: 99px; background: #6B6E76; flex: none"></span><span style="flex: 1">GET /reserved-balances: anexar evidência de teste</span><span style="color: #45474D; font-weight: 500">Anexar</span></a>
+</div>
+</div>
+<div style="flex: 1 1 220px; display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px">
+<div style="border-left: 1px solid #E8E8E6; padding: 4px 0 4px 20px"><p style="margin: 0; font-size: 13px; color: #6B6E76">Endpoints aderentes</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 600">7 <span style="font-size: 15px; color: #6B6E76; font-weight: 400">de 10</span></p></div>
+<div style="border-left: 1px solid #E8E8E6; padding: 4px 0 4px 20px"><p style="margin: 0; font-size: 13px; color: #6B6E76">Paridade com a Referência</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 600">97,4% <span style="font-size: 15px; color: #6B6E76; font-weight: 400">meta 99%</span></p></div>
+<div style="border-left: 1px solid #E8E8E6; padding: 4px 0 4px 20px"><p style="margin: 0; font-size: 13px; color: #6B6E76">Previsão de go-live</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 600">~5 dias</p></div>
+</div>
+</section>
+
+<section aria-label="Etapas" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px">
+<div style="border: 1px solid #E8E8E6; border-radius: 12px; padding: 14px 16px"><p style="margin: 0; font-size: 12px; color: #157347; font-weight: 600">✓ CONCLUÍDO</p><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">1. Cadastro</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">10 de 10 endpoints</p></div>
+<div style="border: 1px solid #E8E8E6; border-radius: 12px; padding: 14px 16px"><p style="margin: 0; font-size: 12px; color: #157347; font-weight: 600">✓ CONCLUÍDO</p><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">2. Massa de dados</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">120 cenários do coletor</p></div>
+<div style="border: 1px solid #2650E8; box-shadow: 0 0 0 3px #E6ECFD; border-radius: 12px; padding: 14px 16px"><p style="margin: 0; font-size: 12px; color: #2650E8; font-weight: 600">EM ANDAMENTO</p><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">3. Validação</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">8 de 10 verdes</p></div>
+<div style="border: 1px solid #E8E8E6; border-radius: 12px; padding: 14px 16px"><p style="margin: 0; font-size: 12px; color: #2650E8; font-weight: 600">EM ANDAMENTO</p><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">4. Paridade</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">97,4% dos campos</p></div>
+<div style="border: 1px dashed #CFCFCB; border-radius: 12px; padding: 14px 16px"><p style="margin: 0; font-size: 12px; color: #6B6E76; font-weight: 600">BLOQUEADO</p><p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">5. Go-live</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">Libera com tudo verde</p></div>
+</section>
+
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; overflow: hidden">
+<div style="padding: 18px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div>
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Meus endpoints</h2>
+<p style="margin: 2px 0 0; font-size: 13px; color: #6B6E76">Ordem de criticidade · meta P95 interna 1.200 ms</p>
+</div>
+<div style="display: flex; gap: 6px; font-size: 13px">
+<span style="background: #0A0A0B; color: #FFFFFF; padding: 6px 12px; border-radius: 99px">Todos 10</span>
+<span style="border: 1px solid #E0E0DD; padding: 6px 12px; border-radius: 99px">Com pendência 3</span>
+</div>
+</div>
+<div style="overflow-x: auto; border-top: 1px solid #EFEFED">
+<table class="t" style="min-width: 900px">
+<thead><tr>
+<th scope="col" style="width: 4%">#</th>
+<th scope="col" style="width: 34%">Endpoint</th>
+<th scope="col" style="width: 13%">Validação</th>
+<th scope="col" style="width: 12%">Paridade</th>
+<th scope="col" style="width: 13%">P95 interna</th>
+<th scope="col" style="width: 10%">Rodada</th>
+<th scope="col" style="width: 14%">Status</th>
+</tr></thead>
+<tbody>
+<tr><td style="color: #6B6E76">1</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500"><a href="Rodada.dc.html" style="text-decoration: none">GET /accounts/{id}/transactions</a></th><td style="color: #B3261E">2 falhas</td><td>92,1%</td><td style="color: #B3261E; font-weight: 500">1.410 ms</td><td style="color: #6B6E76">18 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #FCE8E6; color: #B3261E; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #B3261E"></span>Bloqueado</span></td></tr>
+<tr><td style="color: #6B6E76">2</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts/{id}/transactions-current</th><td style="color: #8A5300">1 falha</td><td>98,0%</td><td>980 ms</td><td style="color: #6B6E76">18 min</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #FDF3DC; color: #8A5300; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #B57400"></span>Em ajuste</span></td></tr>
+<tr><td style="color: #6B6E76">3</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts/{id}/balances</th><td style="color: #157347">Verde</td><td>100%</td><td>310 ms</td><td style="color: #6B6E76">1 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">4</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts</th><td style="color: #157347">Verde</td><td>100%</td><td>420 ms</td><td style="color: #6B6E76">1 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">5</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts/{id}</th><td style="color: #157347">Verde</td><td>100%</td><td>280 ms</td><td style="color: #6B6E76">1 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">6</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts/{id}/overdraft-limits</th><td style="color: #157347">Verde</td><td>99,2%</td><td>350 ms</td><td style="color: #6B6E76">1 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">7</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /accounts/{id}/reserved-balances</th><td style="color: #157347">Verde</td><td>100%</td><td>300 ms</td><td style="color: #6B6E76">2 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #F1F1EF; color: #45474D; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #6B6E76"></span>Falta evidência</span></td></tr>
+<tr><td style="color: #6B6E76">8</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /personal-accounts</th><td style="color: #157347">Verde</td><td>100%</td><td>190 ms</td><td style="color: #6B6E76">3 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">9</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /business-accounts</th><td style="color: #157347">Verde</td><td>100%</td><td>200 ms</td><td style="color: #6B6E76">3 h</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #E7F5EC; color: #157347; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #157347"></span>Aderente</span></td></tr>
+<tr><td style="color: #6B6E76">10</td><th scope="row" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; font-weight: 500">GET /resources</th><td style="color: #6B6E76">—</td><td>—</td><td>—</td><td style="color: #6B6E76">—</td><td><span style="display: inline-flex; align-items: center; gap: 6px; background: #F1F1EF; color: #45474D; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 99px; background: #6B6E76"></span>Atendido hoje</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<div style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 20px">
+<h2 style="margin: 0 0 14px; font-size: 17px; font-weight: 600">Atividade recente</h2>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+<div style="display: flex; gap: 12px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 99px; background: #B3261E; flex: none"></span><div><p style="margin: 0">Rodada #1842 em <span style="font-family: 'Geist Mono', monospace; font-size: 13px">/transactions</span>: 2 falhas, 4 a menos que a anterior</p><p style="margin: 2px 0 0; font-size: 12px; color: #6B6E76">há 18 min</p></div></div>
+<div style="display: flex; gap: 12px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 99px; background: #157347; flex: none"></span><div><p style="margin: 0"><span style="font-family: 'Geist Mono', monospace; font-size: 13px">/balances</span> ficou verde e atingiu 100% de paridade</p><p style="margin: 2px 0 0; font-size: 12px; color: #6B6E76">há 1 h</p></div></div>
+<div style="display: flex; gap: 12px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 99px; background: #2650E8; flex: none"></span><div><p style="margin: 0">Endpoint <span style="font-family: 'Geist Mono', monospace; font-size: 13px">/reserved-balances</span> cadastrado</p><p style="margin: 2px 0 0; font-size: 12px; color: #6B6E76">ontem</p></div></div>
+</div>
+</div>
+<div style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 20px; background: #FAFAF9">
+<h2 style="margin: 0 0 6px; font-size: 17px; font-weight: 600">Precisa de ajuda?</h2>
+<p style="margin: 0 0 14px; font-size: 14px; color: #55575E; line-height: 1.5">Cada falha leva à página do playbook que explica a regra. Se ainda ficar dúvida, fale com a Plataforma OPF.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#" style="text-decoration: none; border: 1px solid #E0E0DD; background: #FFFFFF; padding: 10px 14px; border-radius: 9px; font-size: 14px">Abrir playbook</a>
+<a href="#" style="text-decoration: none; border: 1px solid #E0E0DD; background: #FFFFFF; padding: 10px 14px; border-radius: 9px; font-size: 14px">Falar com a plataforma</a>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
