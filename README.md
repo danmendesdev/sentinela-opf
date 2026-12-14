@@ -1,44 +1,24 @@
-# Sentinela OPF
+# Plataforma OPF protótipo — entire project
 
-Monitor de aderência regulatória do Dream Bank ao Open Finance Brasil. Este repositório junta o Sentinela OPF v1 (`danmendesdev/sentinela-opf-v1`) e o motor de chamados do Service Desk do `caetanopsn/openfinance-incident-intelligence`.
+This project’s pages, files, and uploads as this browser tab had them at export.
+Anything left out is listed below.
 
-O sistema é definido por contratos: o catálogo fechado de fontes, o contrato de cada uma e a suíte de conformidade que verifica qualquer implementação. O núcleo será em .NET 10 (D17), e a implementação de cada fonte pode ser em qualquer linguagem, desde que passe na conformidade do contrato.
+## Contents
 
-## Onde está cada coisa
+- `Cadastro.dc.html`
+- `Executiva.dc.html`
+- `Main.dc.html`
+- `Massa.dc.html`
+- `Paridade.dc.html`
+- `Rodada.dc.html`
+- `canvas.json` — the canvas: its pages, where each artboard sits, its notes and shapes
+- `_runtime/` — what runs the pages in a browser; not part of the design
 
-- [docs/spec.md](docs/spec.md): a fonte da verdade, com as decisões, o catálogo de fontes, a verificação, as evidências, as saídas e os itens ainda em aberto.
-- [contracts/](contracts/): um contrato por fonte, o repositório de evidências e os conectores de saída. Comece pelo [contracts/README.md](contracts/README.md).
-- [guides/](guides/README.md): o passo a passo para uma LLM construir o sync das fontes públicas, dos dashboards e do Service Desk, e a correlação dos chamados.
-- [v1/](v1/README.md): o código-fonte do Sentinela OPF v1, sem dados.
-- [docs/screens/](docs/screens/README.md): as telas de referência da interface nova (D16), com dados fictícios.
-- [AGENTS.md](AGENTS.md): como trabalhar no repositório e o estado atual. Quem for continuar o trabalho, pessoa ou agente, começa por ele.
+## Viewing
 
-Por enquanto, o repositório só tem documentação: nenhum código entra antes de a spec ser aprovada.
+To view a page, start a local web server in this folder (for example `python3 -I -m http.server`), then open an artboard’s `.dc.html` file through it. Opening the file directly may not work, because some browsers block its scripts.
 
-## Telas de referência
+## Left out of this export
 
-Direção da interface validada em 24/11/2026. Todos os dados são fictícios. O que cada tela mostra e de onde veio cada ideia está em [docs/screens/README.md](docs/screens/README.md).
-
-### Login
-
-![Login com a conta do Service Desk](docs/screens/login.png)
-
-### Visão geral
-
-![Visão geral: fila do dia, indicadores, saúde das fontes e semáforo por domínio](docs/screens/overview.png)
-
-### Chamados e esteira
-
-![Esteira de chamados com o detalhe do chamado selecionado](docs/screens/tickets.png)
-
-### Domínio
-
-![Visão do domínio Crédito: rotas, MQD, PCM, demandas e planos de ação](docs/screens/domain.png)
-
-### Roadmap regulatório
-
-![Timeline de temas regulatórios e o painel do tema selecionado](docs/screens/roadmap.png)
-
-### Configurações
-
-![Catálogo de fontes com homologação e vigilância, quarentena e saídas](docs/screens/settings.png)
+The export never includes hidden files (files whose names start with a dot) or
+files the editor keeps for its own use.

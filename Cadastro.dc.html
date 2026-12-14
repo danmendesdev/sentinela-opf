@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro do endpoint</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0B}a:hover{color:#2650E8}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#45474D;text-decoration:none;font-size:14px}
+.nav a:hover{background:#F0F0EE;color:#0A0A0B}
+.f label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.f input,.f select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:11px 12px;border:1px solid #DADAD6;border-radius:9px;background:#FFFFFF;color:#0A0A0B;min-height:44px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Geist, Inter, system-ui, sans-serif; color: #0A0A0B; background: #FFFFFF">
+
+<aside style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; background: #FAFAF9; border-right: 1px solid #E8E8E6; padding: 20px 14px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+<div style="width: 26px; height: 26px; border-radius: 7px; background: #0A0A0B; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">OF</div>
+<span style="font-weight: 600; font-size: 15px">Plataforma OPF</span>
+</div>
+<button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: #FFFFFF; border: 1px solid #E8E8E6; border-radius: 10px; padding: 10px 12px; font: inherit; text-align: left; cursor: pointer; min-height: 44px">
+<span><span style="display: block; font-size: 14px; font-weight: 600">Time de Contas</span><span style="display: block; font-size: 12px; color: #6B6E76">Produtos Bancários</span></span>
+<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"/></svg>
+</button>
+<nav class="nav" aria-label="Principal" style="display: flex; flex-direction: column; gap: 2px">
+<a href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5V16H3z"/></svg>Início</a>
+<a href="Cadastro.dc.html" style="background: #FFFFFF; color: #0A0A0B; font-weight: 600; box-shadow: 0 0 0 1px #E8E8E6"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Cadastro</a>
+<a href="Massa.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/></svg>Massa de dados</a>
+<a href="Rodada.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>Rodadas</a>
+<a href="Paridade.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l-3-3M16 13H4l3 3"/></svg>Paridade</a>
+</nav>
+<div class="nav" style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #6B6E76; padding: 0 10px 4px; font-weight: 500">Governança</span>
+<a href="Executiva.dc.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V10M10 16V4M16 16v-6"/></svg>Visão executiva</a>
+<a href="#"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h4.5A1.5 1.5 0 0110 6v10a1.5 1.5 0 00-1.5-1.5H4zM16 4.5h-4.5A1.5 1.5 0 0010 6v10a1.5 1.5 0 011.5-1.5H16z"/></svg>Playbook de Contas</a>
+</div>
+<span style="margin-top: auto; align-self: flex-start; font-size: 12px; color: #6B6E76; border: 1px dashed #CFCFCB; padding: 4px 10px; border-radius: 99px">Dados simulados</span>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1200px">
+<div>
+<p style="margin: 0 0 6px; font-size: 13px; color: #6B6E76"><a href="Main.dc.html" style="color: #6B6E76">Início</a> / Cadastro</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.025em">Cadastrar endpoint</h1>
+<p style="margin: 8px 0 0; font-size: 15px; color: #55575E">Ligue o endpoint do Open Finance à API do seu produto. A Referência já vem preenchida pela plataforma.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<form class="f" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 99px; background: #0A0A0B; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">1</span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Endpoint do Open Finance</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div><label for="fam">Família</label><select id="fam"><option>Contas</option></select></div>
+<div><label for="ep">Endpoint</label><select id="ep"><option>GET /accounts/{id}/transactions</option></select></div>
+<div><label for="ver">Versão do contrato</label><select id="ver"><option>v2.4.0 (OAS vigente)</option></select></div>
+</div>
+</section>
+
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 99px; background: #0A0A0B; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Referência e Produto</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+<div style="background: #FAFAF9; border: 1px solid #E8E8E6; border-radius: 12px; padding: 16px">
+<p style="margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #6B6E76">REFERÊNCIA · ESTRUTURA CENTRAL</p>
+<p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; word-break: break-all">opf-core.hml.interno/accounts/v2/accounts/{id}/transactions</p>
+<p style="margin: 10px 0 0; font-size: 12px; color: #6B6E76">Preenchida pela plataforma · usada na paridade</p>
+</div>
+<div style="border: 1px solid #2650E8; box-shadow: 0 0 0 3px #E6ECFD; border-radius: 12px; padding: 16px">
+<label for="url" style="font-size: 12px; font-weight: 600; color: #2650E8">PRODUTO · SUA API EM HOMOLOGAÇÃO</label>
+<input id="url" type="url" value="https://api-contas.hml.interno/open-finance/accounts/v2" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px">
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div><label for="auth">Autenticação</label><select id="auth"><option>mTLS · certificado da plataforma</option></select></div>
+<div><label for="cid">Path do accountId</label><input id="cid" type="text" value="/accounts/{accountId}/transactions" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px"></div>
+</div>
+</section>
+
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 99px; background: #0A0A0B; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Responsáveis</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div><label for="time">Time dono</label><select id="time"><option>Contas · Produtos Bancários</option></select></div>
+<div><label for="resp">Responsável técnico</label><input id="resp" type="text" placeholder="[NOME DO RESPONSÁVEL]"></div>
+<div><label for="canal">Canal de alerta</label><input id="canal" type="text" placeholder="[CANAL DO TIME]"></div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+<a href="Main.dc.html" style="text-decoration: none; border: 1px solid #E0E0DD; background: #FFFFFF; padding: 11px 16px; border-radius: 9px; font-size: 14px; font-weight: 500">Cancelar</a>
+<a href="Massa.dc.html" style="text-decoration: none; background: #0A0A0B; color: #FFFFFF; padding: 11px 18px; border-radius: 9px; font-size: 14px; font-weight: 500">Salvar e escolher massa</a>
+</div>
+</form>
+
+<aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Teste de conexão</h2>
+<button type="button" style="font: inherit; font-size: 13px; border: 1px solid #E0E0DD; background: #FFFFFF; padding: 8px 12px; border-radius: 8px; cursor: pointer; min-height: 36px">Testar</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>DNS e rede</span><span style="color: #157347; font-weight: 500">✓ ok</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Handshake mTLS</span><span style="color: #157347; font-weight: 500">✓ ok</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Chamada de amostra</span><span style="color: #157347; font-weight: 500">✓ 200 · 312 ms</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Schema da resposta</span><span style="color: #157347; font-weight: 500">✓ v2.4.0</span></div>
+</div>
+</section>
+<section style="border: 1px solid #E8E8E6; border-radius: 14px; padding: 20px; background: #FAFAF9">
+<h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">O que acontece depois</h2>
+<p style="margin: 0; font-size: 14px; color: #55575E; line-height: 1.55">Você escolhe a massa de dados e roda a validação. A plataforma chama Referência e Produto com as mesmas requisições, valida contra o OAS e compara as respostas campo a campo.</p>
+<a href="#" style="display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 500">Playbook › Especificação técnica</a>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
