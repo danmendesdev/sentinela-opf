@@ -105,11 +105,13 @@ Visual "IQD por instituição", achado pelas colunas (`iqd_instituicao_mes`):
 | iqd | `iqd` | fração 0 a 1, gravada em % | sim |
 | conforme | `enquadramento` (`CONFORME` / `NÃO CONFORME`) | bool | não (ausente = `iqd ≥ 95`) |
 
-Chave: `mes + instituicao`. Grava **todas** as instituições do ecossistema: o ranking precisa delas. Se a instituição configurada não aparece no arquivo, a importação é recusada: sem ela, não há IQD nem posição.
+Chave: `mes + instituicao`. Se a instituição configurada não aparece no arquivo, a importação é recusada: sem ela, não há IQD nem posição.
 
-Derivados por mês:
-- **Posição** da instituição do Dream Bank: `1 + quantas instituições têm IQD maior`, de `N` instituições no mês.
-- **Mediana** e **quantas conformes** no ecossistema.
+**Outras instituições não são gravadas.** A importação lê o arquivo inteiro só para calcular os números do ecossistema, na memória, e depois descarta as linhas das outras instituições. No banco ficam apenas:
+- as linhas da instituição configurada (o conglomerado do Dream Bank), em `iqd_instituicao_mes`;
+- um agregado por mês, em `iqd_ecossistema_mes`: `mes`, `instituicoes` (N), `posicao` (`1 + quantas instituições têm IQD maior`), `mediana` e `conformes` (quantas estão conformes).
+
+Nenhum nome, IQD ou enquadramento de outra instituição fica salvo. Para recalcular a posição de um mês, é preciso reimportar o arquivo daquele mês.
 
 ## Formato único da tela: `GET /api/saude`
 
@@ -215,7 +217,7 @@ Responde: o Dream Bank está não conforme, mas **quais domínios puxam isso pra
 | Qualidade | **IQF** por família, da aba IQD do Motor de Qualidade de Dados | O IQD é da instituição inteira; o índice por família é o IQF (meta 95%) |
 | Conformidade | Resiliência por endpoint (2.1) e IQF abaixo da meta (2.5) | O BACEN dá a conformidade da instituição, não do domínio. Por domínio, a tela mostra **quais APIs do domínio estão causando** o não conforme |
 
-Fonte extra: o visual de IQF (`iqf_familia_mes`), com as colunas `instituição participante`, `famílias de apis`, `enquadramento`, `ticket_date` (mês) e as de sigla `(IQF)`, `(IR)`, `(IC)` e `(IA)`, em fração de 0 a 1. Ele já vem no mesmo export do IQD.
+Fonte extra: o visual de IQF (`iqf_familia_mes`), com as colunas `instituição participante`, `famílias de apis`, `enquadramento`, `ticket_date` (mês) e as de sigla `(IQF)`, `(IR)`, `(IC)` e `(IA)`, em fração de 0 a 1. Ele já vem no mesmo export do IQD. Aqui também só as linhas da instituição configurada são gravadas.
 
 ```json
 {
