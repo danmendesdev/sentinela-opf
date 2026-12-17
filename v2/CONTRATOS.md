@@ -140,7 +140,13 @@ Derivados por mês:
 ```
 
 Regras:
-- **Sinal:** vermelho se algum item está `NC` no último mês apurado. Amarelo se está tudo `C`, mas a Resiliência tem API não conforme no mês corrente ou alguma métrica está com divergência `antecipada`. Verde no resto.
+- **Sinal:** avaliado nesta ordem, e vale o primeiro que bater:
+  1. `cinza` se a Conformidade nunca foi importada (ver "Sem dados"). Nada abaixo é avaliado.
+  2. `vermelho` se algum item está `NC` no último mês apurado.
+  3. `amarelo` se está tudo `C`, mas a Resiliência tem API não conforme no mês corrente ou alguma métrica está com divergência `antecipada`.
+  4. `verde` só quando a Conformidade existe e todos os itens do último mês apurado estão `C`. Verde nunca é o valor padrão.
+  
+  O Dynatrace nunca muda o sinal sozinho: sem Conformidade, ele não tira o sinal do cinza.
 - **Oficial:** sai da Resiliência, safra corrente. Disponibilidade é a média das APIs da aba Disponibilidade; p95 é a média do `p95_ms` das APIs da aba Tempo de Resposta. O painel não traz requisições, então a média é simples. `apisNaoConformes` conta as APIs com `apis não conformes > 0`. O `anterior` é a safra fechada.
 - **Agora:** sai do último dia do Dynatrace, ponderado por requisições entre as rotas. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
 - **Divergência:** `antecipada` quando o agora está fora da meta e o oficial está dentro (o aviso antecipado); `recuperando` quando o oficial está fora e o agora já voltou pra dentro; `nenhuma` quando os dois concordam. Sem meta, compara a variação: o agora piorando mais de 15% contra o oficial também é `antecipada`.
