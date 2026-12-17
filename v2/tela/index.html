@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinela OPF saúde</title>
+<meta name="claude:search" content="Cockpit de uma página sobre a saúde de uma instituição no Open Finance. Compara a foto oficial do regulador com o agora do monitoramento interno: sinal de conformidade verde, amarelo ou vermelho, disponibilidade, tempo de resposta p95 e IQD lado a lado, ranking no ecossistema, domínios e produtos que puxam a nota para baixo e validade das importações. Semáforo, scorecard regulatório, com cenários fictícios.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   CORES (tokens). Para mudar a paleta, troque só aqui.
+   Tema claro em :root; tema escuro nos dois blocos logo abaixo.
+   ===================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#f4f6fa;        /* fundo da página */
+  --painel:#ffffff;    /* fundo dos cartões */
+  --linha:#dfe3ec;     /* bordas e divisórias */
+  --ink:#0d1630;       /* texto principal */
+  --suave:#56607a;     /* texto secundário */
+  --faixa:#0b1f4b;     /* faixa azul do topo */
+  --faixa-2:#13306b;   /* cartões dentro da faixa */
+  --faixa-ink:#ffffff;
+  --faixa-suave:#b7c3e0;
+  --destaque:#e0115f;  /* marcador do "agora" e da posição no ranking */
+  /* status: verde / amarelo / vermelho / azul (recuperando) / cinza (sem dado) */
+  --verde:#13804a;   --verde-fundo:#e3f4ea;
+  --amarelo:#8a5a00; --amarelo-fundo:#fdf1d6;
+  --vermelho:#c8192e;--vermelho-fundo:#fbe3e6;
+  --azul:#1d5fc4;    --azul-fundo:#e4eefc;
+  --cinza:#5f6880;   --cinza-fundo:#eceff4;
+  /* versões claras do status, usadas sobre a faixa azul */
+  --verde-faixa:#3ecf7e; --amarelo-faixa:#f5b93a; --vermelho-faixa:#ff5a6a; --azul-faixa:#7fb2ff; --cinza-faixa:#9aa4bd;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#070f26; --painel:#0d1a3b; --linha:#22315c; --ink:#eef2fb; --suave:#a3aecb;
+    --faixa:#0b1f4b; --faixa-2:#14306a; --faixa-ink:#ffffff; --faixa-suave:#b7c3e0;
+    --destaque:#ff4f8f;
+    --verde:#3ecf7e;   --verde-fundo:#0f3324;
+    --amarelo:#f5b93a; --amarelo-fundo:#3a2c0a;
+    --vermelho:#ff6b79;--vermelho-fundo:#3d1219;
+    --azul:#7fb2ff;    --azul-fundo:#14284f;
+    --cinza:#9aa4bd;   --cinza-fundo:#1a2647;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#070f26; --painel:#0d1a3b; --linha:#22315c; --ink:#eef2fb; --suave:#a3aecb;
+  --faixa:#0b1f4b; --faixa-2:#14306a; --faixa-ink:#ffffff; --faixa-suave:#b7c3e0;
+  --destaque:#ff4f8f;
+  --verde:#3ecf7e;   --verde-fundo:#0f3324;
+  --amarelo:#f5b93a; --amarelo-fundo:#3a2c0a;
+  --vermelho:#ff6b79;--vermelho-fundo:#3d1219;
+  --azul:#7fb2ff;    --azul-fundo:#14284f;
+  --cinza:#9aa4bd;   --cinza-fundo:#1a2647;
+}
+
+/* =====================================================================
+   LAYOUT. Não precisa mexer para plugar dado real.
+   ===================================================================== */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif}
+h2{font-size:clamp(24px,2.4vw,32px);line-height:1.1;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,.tab{font-variant-numeric:tabular-nums}
+
+/* cores por classe: o script só põe "verde", "amarelo", "vermelho", "azul" ou "cinza" */
+.verde{--c:var(--verde);--f:var(--verde-fundo);--cf:var(--verde-faixa)}
+.amarelo{--c:var(--amarelo);--f:var(--amarelo-fundo);--cf:var(--amarelo-faixa)}
+.vermelho{--c:var(--vermelho);--f:var(--vermelho-fundo);--cf:var(--vermelho-faixa)}
+.azul{--c:var(--azul);--f:var(--azul-fundo);--cf:var(--azul-faixa)}
+.cinza{--c:var(--cinza);--f:var(--cinza-fundo);--cf:var(--cinza-faixa)}
+
+/* pílula com ponto (sinal) e selo (divergência) */
+.pilula,.selo{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:99px;font-weight:600;font-size:14px;line-height:1.4;color:var(--c);background:var(--f);white-space:nowrap}
+.pilula::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.selo::before{content:"!";font-size:12px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--painel)}
+.selo.azul::before{content:"↗"}
+
+/* ---------- topo: conformidade ---------- */
+header{background:var(--faixa);color:var(--faixa-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(18px,2.6vw,32px));padding-bottom:clamp(24px,3.6vw,44px)}
+.marca{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;color:var(--faixa-suave);font-size:15px}
+.marca b{color:var(--faixa-ink);font-weight:600}
+.pergunta{font-size:clamp(16px,1.5vw,19px);color:var(--faixa-suave);margin:clamp(14px,2.4vw,26px) 0 0}
+.topo{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2.6vw,32px);margin-top:clamp(14px,2vw,22px);align-items:start}
+@media (min-width:900px){.topo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.sinal{display:flex;align-items:center;gap:clamp(16px,2.6vw,30px);padding-left:clamp(8px,1vw,12px)}
+.luz{flex:none;width:clamp(64px,8vw,104px);aspect-ratio:1;border-radius:50%;background:var(--cf);box-shadow:0 0 0 clamp(7px,1vw,12px) color-mix(in srgb,var(--cf) 22%,transparent),0 0 44px color-mix(in srgb,var(--cf) 45%,transparent)}
+.rotulo-topo{margin:0;color:var(--faixa-suave);font-size:16px}
+.sinal h1{font-size:clamp(38px,5.4vw,64px);line-height:1.02;margin:2px 0 0;font-weight:700}
+.motivo{margin:8px 0 0;font-size:clamp(16px,1.5vw,19px)}
+.fichas{display:grid;gap:10px}
+.ficha{background:var(--faixa-2);border-radius:12px;padding:12px 16px}
+.ficha h3{font:500 14px/1.3 "Red Hat Text",system-ui,sans-serif;color:var(--faixa-suave);margin:0 0 6px}
+.ficha ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.ficha li{font-weight:600}
+.ficha li b{color:var(--cf)}
+.ficha .vazio{color:var(--faixa-suave);font-weight:400}
+.diferenca{margin:clamp(16px,2vw,22px) 0 0;padding:12px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--cf) 55%,transparent);background:color-mix(in srgb,var(--cf) 12%,transparent);font-size:clamp(15px,1.4vw,17px)}
+.diferenca b{color:var(--cf)}
+.coleta{margin:14px 0 0;color:var(--faixa-suave);font-size:14px}
+.coleta b{color:var(--amarelo-faixa);font-weight:600}
+
+/* ---------- seções do corpo ---------- */
+main{padding-block:clamp(24px,3.6vw,48px)}
+section+section{margin-top:clamp(32px,4.4vw,56px)}
+.cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:clamp(14px,1.8vw,20px)}
+.cab p{margin:0;color:var(--suave);max-width:62ch}
+.cartao{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:clamp(16px,1.8vw,24px)}
+
+/* três números: oficial × agora */
+.numeros{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,1.6vw,20px);align-items:start}
+@media (min-width:720px){.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}.lado{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1180px){.numeros{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.78fr)}.lado{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
+.lado{display:grid;gap:clamp(12px,1.6vw,20px)}
+.comp{display:flex;flex-direction:column;gap:14px}
+.comp-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.comp h3,.rank h3{font:600 18px/1.25 "Red Hat Text",system-ui,sans-serif;margin:0}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.par>div+div{border-left:1px solid var(--linha);padding-left:12px}
+.fonte{margin:0;font-size:14px;color:var(--suave)}
+.fonte b{color:var(--ink);font-weight:600}
+.valor{font-size:clamp(30px,3.2vw,46px);line-height:1.05;font-weight:700;margin:4px 0 6px;white-space:nowrap}
+.valor small{font-size:.46em;font-weight:500;margin-left:3px;color:var(--suave)}
+.delta,.extra{margin:0;font-size:14px;color:var(--suave)}
+.delta b{font-weight:600}
+.melhor{color:var(--verde)}.pior{color:var(--vermelho)}
+.extra{margin-top:2px}
+.meta{margin:0;font-size:14px;color:var(--suave);border-top:1px solid var(--linha);padding-top:10px}
+.nota{margin:0;font-size:14px;color:var(--suave);background:var(--cinza-fundo);border-radius:10px;padding:8px 12px}
+
+/* régua: oficial (anel) e agora (ponto) na mesma escala, com a meta tracejada */
+.regua{position:relative;height:58px;margin:2px 6px 0}
+.regua .eixo{position:absolute;left:0;right:0;top:28px;height:4px;border-radius:99px;background:var(--cinza-fundo)}
+.regua .mt{position:absolute;top:14px;height:32px;border-left:2px dashed var(--suave)}
+.regua .mk{position:absolute;top:30px;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%)}
+.regua .of{border:3px solid var(--ink);background:var(--painel)}
+.regua .ag{background:var(--destaque);border:2px solid var(--painel)}
+.regua span{position:absolute;font-size:12px;line-height:1;color:var(--suave);transform:translateX(-50%);white-space:nowrap}
+.regua .l-of{top:0}.regua .l-ag{top:46px}
+
+/* ranking */
+.rank{display:flex;flex-direction:column;gap:8px}
+.posicao{font-size:clamp(36px,3.8vw,52px);line-height:1;font-weight:700;margin:4px 0 0}
+.posicao span{font-size:.42em;font-weight:500;color:var(--suave)}
+.trilha{position:relative;height:6px;border-radius:99px;background:var(--cinza-fundo);margin:10px 8px 2px}
+.trilha i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--destaque);border:3px solid var(--painel);transform:translate(-50%,-50%)}
+.extremos{display:flex;justify-content:space-between;font-size:13px;color:var(--suave)}
+
+/* ---------- domínios ---------- */
+.contagem{display:flex;flex-wrap:wrap;gap:8px}
+.dominios{display:grid;gap:12px}
+.dominio{padding:0;overflow:hidden}
+.linha-d{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 20px;padding:clamp(14px,1.6vw,20px) clamp(16px,1.8vw,24px)}
+@media (min-width:900px){.linha-d{grid-template-columns:minmax(0,220px) minmax(0,1fr)}}
+.nome{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.nome h3{font-size:20px;line-height:1.2;margin:0;width:100%}
+.produto .nome h3{font:600 16px/1.3 "Red Hat Text",system-ui,sans-serif}
+.metricas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 18px}
+@media (min-width:600px){.metricas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.m{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.m-t{margin:0;font-size:13px;color:var(--suave)}
+.m-v{margin:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px}
+.m-v span{white-space:nowrap;color:var(--suave)}
+.m-v b{color:var(--ink);font-weight:600;font-size:16px;margin-right:4px}
+@media (max-width:599px){.m{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--linha);padding-top:8px}.m .m-t{grid-column:1/-1}}
+.ncs{padding:0 clamp(16px,1.8vw,24px) 14px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;color:var(--suave)}
+.nc{display:inline-flex;flex-wrap:wrap;gap:0 6px;padding:3px 10px;border-radius:8px;background:var(--f);color:var(--ink)}
+.nc b{color:var(--c)}
+.nc code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+details{border-top:1px solid var(--linha)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px clamp(16px,1.8vw,24px);font-weight:600;color:var(--azul);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:4px}
+details[open] summary::before{transform:rotate(45deg)}
+summary:focus-visible{outline:3px solid var(--azul);outline-offset:-3px}
+.produtos{background:color-mix(in srgb,var(--cinza-fundo) 55%,var(--painel))}
+.produto{border-top:1px solid var(--linha)}
+.produto .linha-d{padding-block:12px}
+
+/* ---------- rodapé ---------- */
+footer{padding-block:0 clamp(28px,4vw,48px)}
+.imports{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.imports li{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--suave)}
+.imports li b{color:var(--ink);font-size:15px}
+.imports .pilula{align-self:flex-start;margin-top:4px;font-size:13px;white-space:normal}
+.rodape{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-top:18px;font-size:13px;color:var(--suave)}
+.demo{display:flex;align-items:center;gap:8px}
+.demo select{font:inherit;font-size:16px;color:var(--ink);background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:6px 10px;min-height:40px}
+.demo select:focus-visible{outline:3px solid var(--azul);outline-offset:1px}
+@media (prefers-reduced-motion:no-preference){.luz{transition:background .4s}}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     MARCAÇÃO FIXA. O conteúdo é preenchido pelo script.
+     ================================================================ -->
+<header class="band">
+  <div class="wrap">
+    <div class="marca"><span><b>Sentinela OPF</b> · Open Finance <span class="instituicao"></span></span><span>Dados fictícios</span></div>
+    <p class="pergunta">Como está a saúde do <span class="instituicao"></span> no Open Finance hoje?</p>
+    <div class="topo">
+      <div>
+        <div class="sinal cinza" id="sinal">
+          <div class="luz" aria-hidden="true"></div>
+          <div>
+            <p class="rotulo-topo">Conformidade</p>
+            <h1 id="sinal-rotulo">Carregando…</h1>
+            <p class="motivo" id="sinal-motivo"></p>
+          </div>
+        </div>
+        <p class="diferenca" id="diferenca" hidden></p>
+      </div>
+      <div class="fichas" id="fichas"></div>
+    </div>
+    <p class="coleta" id="coleta"></p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section aria-labelledby="t-numeros">
+      <div class="cab">
+        <h2 id="t-numeros">Oficial × agora</h2>
+        <p>O BACEN mostra a foto oficial, que chega atrasada. O Dynatrace mostra o que acontece agora dentro do <span class="instituicao"></span>.</p>
+      </div>
+      <div class="numeros">
+        <div id="c-disponibilidade" class="cartao comp"></div>
+        <div id="c-latenciaP95" class="cartao comp"></div>
+        <div class="lado">
+          <div id="c-iqd" class="cartao comp"></div>
+          <div id="c-ranking" class="cartao rank"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-dominios">
+      <div class="cab">
+        <h2 id="t-dominios">Quais domínios puxam para baixo</h2>
+        <div class="contagem" id="contagem"></div>
+      </div>
+      <div class="dominios" id="dominios"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div class="cab"><h2 style="font-size:20px">Últimas importações</h2></div>
+    <ul class="imports" id="imports"></ul>
+    <div class="rodape">
+      <span>Todos os números desta tela são fictícios.</span>
+      <!-- SÓ PARA DEMONSTRAÇÃO: seletor de cenário. Remover em produção. -->
+      <label class="demo" for="cenario">Cenário de demonstração <select id="cenario"></select></label>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+/* =====================================================================
+   1) DADOS MOCKADOS — CENARIOS
+   Cada cenário traz { nome, descricao, saude, dominios }:
+     saude    = resposta de GET /api/saude           (ver CONTRATOS.md)
+     dominios = resposta de GET /api/saude/dominios  (ver CONTRATOS.md)
+   SÓ PARA DEMONSTRAÇÃO. Em produção, carregarDados() usa a API e
+   CENARIOS pode ser apagado inteiro.
+   ===================================================================== */
+
+// Atalhos só para escrever o mock. Geram exatamente o formato do contrato:
+//   m(99.6, 99.1, "antecipada") → { oficial: 99.6, agora: 99.1, divergencia: "antecipada" }
+//   q(93.4)                     → { oficial: 93.4, agora: null, divergencia: null }  (IQF: só oficial)
+const m = (oficial, agora, divergencia = "nenhuma") => ({ oficial, agora, divergencia });
+const q = oficial => ({ oficial, agora: null, divergencia: null });
+const prod = (id, nome, sinal, disponibilidade, latenciaP95, iqf) => ({ id, nome, sinal, metricas: { disponibilidade, latenciaP95, iqf } });
+
+const IMPORTACOES_EM_DIA = [
+  { fonte: "dynatrace",    ultimaEm: "2026-12-17T07:40:00-03:00", periodo: "2026-12-16" },
+  { fonte: "resiliencia",  ultimaEm: "2026-12-16T18:20:00-03:00", periodo: "2026-12" },
+  { fonte: "conformidade", ultimaEm: "2026-12-08T10:15:00-03:00", periodo: "2026-11" },
+  { fonte: "iqd",          ultimaEm: "2026-12-05T09:30:00-03:00", periodo: "2026-11" }
+];
+
+const CENARIOS = {
+  /* --- Padrão: o BACEN diz que estamos mal (e estávamos), o Dynatrace já mostra a melhora --- */
+  melhorando: {
+    nome: "Mal, mas melhorando",
+    descricao: "Novembro fechou não conforme em disponibilidade e tempo de resposta, puxado por Investimentos. O Dynatrace já mostra a recuperação.",
+    saude: {
+      coletadoEm: "2026-12-17T08:00:00-03:00",
+      conformidade: {
+        sinal: "vermelho",
+        mesApurado: "2026-11",
+        itensNaoConformes: [{ item: "2.1 II", nome: "Disponibilidade" }, { item: "2.1 I", nome: "Tempo de resposta" }],
+        previa: { mes: "2026-12", itensEmRisco: ["2.1 II", "2.1 I"] }
+      },
+      metricas: {
+        disponibilidade: {
+          meta: 99.5,
+          oficial: { valor: 99.38, anterior: 99.02, mes: "2026-12", apisNaoConformes: 3 },
+          agora:   { valor: 99.81, anterior: 99.74, dia: "2026-12-16" },
+          divergencia: "recuperando"
+        },
+        latenciaP95: {
+          meta: null,
+          oficial: { valor: 910, anterior: 1040, mes: "2026-12", apisNaoConformes: 2 },
+          agora:   { valor: 720, anterior: 745, dia: "2026-12-16" },
+          divergencia: "recuperando"
+        },
+        iqd: {
+          meta: 95,
+          oficial: { valor: 95.6, anterior: 94.8, mes: "2026-11" },
+          agora: null,
+          divergencia: null
+        }
+      },
+      ranking: { criterio: "IQD", mes: "2026-11", posicao: 18, total: 42, mediana: 94.1 },
+      importacoes: IMPORTACOES_EM_DIA
+    },
+    dominios: { dominios: [
+      { id: "investimentos", nome: "Investimentos", sinal: "vermelho",
+        metricas: { disponibilidade: m(98.62, 99.71, "recuperando"), latenciaP95: m(1420, 780, "recuperando"), iqf: q(96.0) },
+        naoConformidades: [
+          { item: "2.1 II", api: "variable-incomes", produto: "Renda variável" },
+          { item: "2.1 I",  api: "variable-incomes", produto: "Renda variável" },
+          { item: "2.1 II", api: "funds",            produto: "Fundos" }],
+        produtos: [
+          prod("renda_variavel", "Renda variável", "vermelho", m(97.40, 99.62, "recuperando"), m(1980, 820, "recuperando"), q(95.4)),
+          prod("fundos", "Fundos", "vermelho", m(99.10, 99.74, "recuperando"), m(980, 760, "recuperando"), q(96.1)),
+          prod("tesouro", "Tesouro Direto", "verde", m(99.72, 99.79), m(710, 690), q(95.9)),
+          prod("renda_fixa_credito", "Renda fixa crédito", "verde", m(99.76, 99.80), m(690, 650), q(96.3)),
+          prod("renda_fixa_bancaria", "Renda fixa bancária", "verde", m(99.81, 99.84), m(640, 610), q(96.8))] },
+      { id: "credito", nome: "Crédito", sinal: "amarelo",
+        metricas: { disponibilidade: m(99.41, 99.80, "recuperando"), latenciaP95: m(1250, 840, "recuperando"), iqf: q(97.0) },
+        naoConformidades: [
+          { item: "2.1 II", api: "financings", produto: "Financiamentos" },
+          { item: "2.1 I",  api: "financings", produto: "Financiamentos" }],
+        produtos: [
+          prod("financiamentos", "Financiamentos", "amarelo", m(98.70, 99.78, "recuperando"), m(1890, 900, "recuperando"), q(96.4)),
+          prod("adiantamento", "Adiantamento a depositantes", "verde", m(99.80, 99.83), m(720, 700), q(97.1)),
+          prod("emprestimos", "Empréstimos", "verde", m(99.84, 99.86), m(690, 680), q(97.6))] },
+      { id: "pagamentos", nome: "Pagamentos", sinal: "amarelo",
+        metricas: { disponibilidade: m(99.88, 99.83), latenciaP95: m(760, 930, "antecipada"), iqf: q(97.9) },
+        naoConformidades: [],
+        produtos: [
+          prod("pix_automatico", "Pix automático", "amarelo", m(99.85, 99.79), m(870, 1150, "antecipada"), q(97.5)),
+          prod("pix", "Pix", "verde", m(99.90, 99.86), m(640, 670), q(98.2)),
+          prod("sem_redirecionamento", "Pagamento sem redirecionamento", "verde", m(99.88, 99.84), m(790, 810), q(97.8))] },
+      { id: "cartao", nome: "Cartão de crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.84, 99.86), latenciaP95: m(690, 700), iqf: q(96.2) },
+        naoConformidades: [],
+        produtos: [
+          prod("cartao_pf", "Cartão pessoa natural", "verde", m(99.83, 99.85), m(700, 710), q(96.0)),
+          prod("cartao_pj", "Cartão pessoa jurídica", "verde", m(99.86, 99.88), m(670, 680), q(96.5))] },
+      { id: "contas", nome: "Contas", sinal: "verde",
+        metricas: { disponibilidade: m(99.90, 99.91), latenciaP95: m(540, 560), iqf: q(98.4) },
+        naoConformidades: [],
+        produtos: [
+          prod("conta_deposito", "Conta de depósito à vista", "verde", m(99.90, 99.91), m(530, 550), q(98.6)),
+          prod("poupanca", "Conta poupança", "verde", m(99.91, 99.92), m(550, 560), q(98.3)),
+          prod("pre_paga", "Conta de pagamento pré-paga", "verde", m(99.89, 99.90), m(560, 580), q(98.1))] },
+      { id: "cadastro", nome: "Cadastro", sinal: "verde",
+        metricas: { disponibilidade: m(99.93, 99.92), latenciaP95: m(480, 470), iqf: q(98.9) },
+        naoConformidades: [],
+        produtos: [
+          prod("pessoa_natural", "Pessoa natural", "verde", m(99.93, 99.92), m(470, 460), q(99.0)),
+          prod("pessoa_juridica", "Pessoa jurídica", "verde", m(99.92, 99.91), m(490, 480), q(98.7))] }
+    ] }
+  },
+
+  /* --- Mal e sem melhora: oficial e agora concordam que está ruim --- */
+  mal: {
+    nome: "Mal, sem melhora",
+    descricao: "Oficial vermelho e o Dynatrace também fora da meta. Sem sinal de recuperação.",
+    saude: {
+      coletadoEm: "2026-12-17T08:00:00-03:00",
+      conformidade: {
+        sinal: "vermelho",
+        mesApurado: "2026-11",
+        itensNaoConformes: [{ item: "2.1 II", nome: "Disponibilidade" }, { item: "2.1 I", nome: "Tempo de resposta" }],
+        previa: { mes: "2026-12", itensEmRisco: ["2.1 II", "2.1 I"] }
+      },
+      metricas: {
+        disponibilidade: {
+          meta: 99.5,
+          oficial: { valor: 99.08, anterior: 99.15, mes: "2026-12", apisNaoConformes: 4 },
+          agora:   { valor: 98.86, anterior: 99.02, dia: "2026-12-16" },
+          divergencia: "nenhuma"
+        },
+        latenciaP95: {
+          meta: null,
+          oficial: { valor: 1240, anterior: 1180, mes: "2026-12", apisNaoConformes: 3 },
+          agora:   { valor: 1310, anterior: 1270, dia: "2026-12-16" },
+          divergencia: "nenhuma"
+        },
+        iqd: {
+          meta: 95,
+          oficial: { valor: 95.2, anterior: 95.8, mes: "2026-11" },
+          agora: null,
+          divergencia: null
+        }
+      },
+      ranking: { criterio: "IQD", mes: "2026-11", posicao: 24, total: 42, mediana: 94.1 },
+      importacoes: [
+        { fonte: "dynatrace",    ultimaEm: "2026-12-17T07:40:00-03:00", periodo: "2026-12-16" },
+        { fonte: "resiliencia",  ultimaEm: "2026-12-16T18:20:00-03:00", periodo: "2026-12" },
+        { fonte: "conformidade", ultimaEm: "2026-12-08T10:15:00-03:00", periodo: "2026-11" },
+        { fonte: "iqd",          ultimaEm: "2026-11-10T09:30:00-03:00", periodo: "2026-11" }
+      ]
+    },
+    dominios: { dominios: [
+      { id: "investimentos", nome: "Investimentos", sinal: "vermelho",
+        metricas: { disponibilidade: m(98.40, 98.10), latenciaP95: m(1510, 1620), iqf: q(95.8) },
+        naoConformidades: [
+          { item: "2.1 II", api: "variable-incomes", produto: "Renda variável" },
+          { item: "2.1 I",  api: "variable-incomes", produto: "Renda variável" },
+          { item: "2.1 II", api: "funds",            produto: "Fundos" }],
+        produtos: [
+          prod("renda_variavel", "Renda variável", "vermelho", m(96.90, 96.20), m(2100, 2280), q(95.1)),
+          prod("fundos", "Fundos", "vermelho", m(99.02, 98.95), m(1050, 1120), q(96.0)),
+          prod("tesouro", "Tesouro Direto", "verde", m(99.70, 99.66), m(720, 740), q(95.9)),
+          prod("renda_fixa_credito", "Renda fixa crédito", "verde", m(99.74, 99.70), m(700, 690), q(96.2)),
+          prod("renda_fixa_bancaria", "Renda fixa bancária", "verde", m(99.80, 99.78), m(650, 640), q(96.7))] },
+      { id: "credito", nome: "Crédito", sinal: "vermelho",
+        metricas: { disponibilidade: m(99.22, 99.10), latenciaP95: m(1290, 1350), iqf: q(96.9) },
+        naoConformidades: [
+          { item: "2.1 II", api: "financings", produto: "Financiamentos" },
+          { item: "2.1 I",  api: "financings", produto: "Financiamentos" }],
+        produtos: [
+          prod("financiamentos", "Financiamentos", "vermelho", m(98.40, 98.10), m(1950, 2050), q(96.2)),
+          prod("adiantamento", "Adiantamento a depositantes", "verde", m(99.79, 99.77), m(730, 740), q(97.0)),
+          prod("emprestimos", "Empréstimos", "verde", m(99.82, 99.80), m(700, 720), q(97.5))] },
+      { id: "pagamentos", nome: "Pagamentos", sinal: "amarelo",
+        metricas: { disponibilidade: m(99.86, 99.80), latenciaP95: m(780, 950, "antecipada"), iqf: q(97.8) },
+        naoConformidades: [],
+        produtos: [
+          prod("pix_automatico", "Pix automático", "amarelo", m(99.84, 99.77), m(880, 1180, "antecipada"), q(97.4)),
+          prod("pix", "Pix", "verde", m(99.88, 99.83), m(660, 690), q(98.1)),
+          prod("sem_redirecionamento", "Pagamento sem redirecionamento", "verde", m(99.86, 99.81), m(800, 830), q(97.7))] },
+      { id: "cartao", nome: "Cartão de crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.80, 99.78), latenciaP95: m(720, 730), iqf: q(96.0) },
+        naoConformidades: [],
+        produtos: [
+          prod("cartao_pf", "Cartão pessoa natural", "verde", m(99.79, 99.77), m(730, 740), q(95.8)),
+          prod("cartao_pj", "Cartão pessoa jurídica", "verde", m(99.82, 99.80), m(700, 710), q(96.3))] },
+      { id: "contas", nome: "Contas", sinal: "verde",
+        metricas: { disponibilidade: m(99.88, 99.87), latenciaP95: m(560, 570), iqf: q(98.3) },
+        naoConformidades: [],
+        produtos: [
+          prod("conta_deposito", "Conta de depósito à vista", "verde", m(99.88, 99.87), m(550, 560), q(98.5)),
+          prod("poupanca", "Conta poupança", "verde", m(99.89, 99.88), m(560, 570), q(98.2))] },
+      { id: "cadastro", nome: "Cadastro", sinal: "verde",
+        metricas: { disponibilidade: m(99.91, 99.90), latenciaP95: m(500, 490), iqf: q(98.8) },
+        naoConformidades: [],
+        produtos: [
+          prod("pessoa_natural", "Pessoa natural", "verde", m(99.91, 99.90), m(490, 480), q(98.9)),
+          prod("pessoa_juridica", "Pessoa jurídica", "verde", m(99.90, 99.89), m(510, 500), q(98.6))] }
+    ] }
+  },
+
+  /* --- Aviso antecipado: o oficial ainda está bom, o agora já está caindo --- */
+  aviso_antecipado: {
+    nome: "Aviso antecipado",
+    descricao: "Tudo conforme no oficial, mas o Dynatrace já mostra a queda em Investimentos / Renda variável.",
+    saude: {
+      coletadoEm: "2026-12-17T08:00:00-03:00",
+      conformidade: {
+        sinal: "amarelo",
+        mesApurado: "2026-11",
+        itensNaoConformes: [],
+        previa: { mes: "2026-12", itensEmRisco: [] }
+      },
+      metricas: {
+        disponibilidade: {
+          meta: 99.5,
+          oficial: { valor: 99.84, anterior: 99.81, mes: "2026-12", apisNaoConformes: 0 },
+          agora:   { valor: 99.47, anterior: 99.79, dia: "2026-12-16" },
+          divergencia: "antecipada"
+        },
+        latenciaP95: {
+          meta: null,
+          oficial: { valor: 690, anterior: 745, mes: "2026-12", apisNaoConformes: 0 },
+          agora:   { valor: 735, anterior: 702, dia: "2026-12-16" },
+          divergencia: "nenhuma"
+        },
+        iqd: {
+          meta: 95,
+          oficial: { valor: 96.8, anterior: 95.9, mes: "2026-11" },
+          agora: null,
+          divergencia: null
+        }
+      },
+      ranking: { criterio: "IQD", mes: "2026-11", posicao: 7, total: 42, mediana: 94.1 },
+      importacoes: IMPORTACOES_EM_DIA
+    },
+    dominios: { dominios: [
+      { id: "investimentos", nome: "Investimentos", sinal: "amarelo",
+        metricas: { disponibilidade: m(99.74, 98.55, "antecipada"), latenciaP95: m(720, 760), iqf: q(96.1) },
+        naoConformidades: [],
+        produtos: [
+          prod("renda_variavel", "Renda variável", "amarelo", m(99.62, 95.80, "antecipada"), m(950, 1040), q(95.3)),
+          prod("tesouro", "Tesouro Direto", "verde", m(99.73, 99.69), m(690, 700), q(96.0)),
+          prod("fundos", "Fundos", "verde", m(99.76, 99.70), m(700, 720), q(95.8)),
+          prod("renda_fixa_credito", "Renda fixa crédito", "verde", m(99.78, 99.74), m(650, 660), q(96.4)),
+          prod("renda_fixa_bancaria", "Renda fixa bancária", "verde", m(99.81, 99.79), m(610, 630), q(96.9))] },
+      { id: "pagamentos", nome: "Pagamentos", sinal: "amarelo",
+        metricas: { disponibilidade: m(99.88, 99.84), latenciaP95: m(760, 930, "antecipada"), iqf: q(97.9) },
+        naoConformidades: [],
+        produtos: [
+          prod("pix_automatico", "Pix automático", "amarelo", m(99.85, 99.80), m(870, 1150, "antecipada"), q(97.5)),
+          prod("pix", "Pix", "verde", m(99.90, 99.87), m(620, 650), q(98.2)),
+          prod("sem_redirecionamento", "Pagamento sem redirecionamento", "verde", m(99.88, 99.84), m(790, 810), q(97.8))] },
+      { id: "credito", nome: "Crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.85, 99.82), latenciaP95: m(760, 780), iqf: q(97.2) },
+        naoConformidades: [],
+        produtos: [
+          prod("financiamentos", "Financiamentos", "verde", m(99.83, 99.80), m(820, 840), q(96.9)),
+          prod("adiantamento", "Adiantamento a depositantes", "verde", m(99.85, 99.83), m(730, 740), q(97.2)),
+          prod("emprestimos", "Empréstimos", "verde", m(99.87, 99.84), m(720, 750), q(97.6))] },
+      { id: "cartao", nome: "Cartão de crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.86, 99.83), latenciaP95: m(690, 700), iqf: q(96.2) },
+        naoConformidades: [],
+        produtos: [
+          prod("cartao_pf", "Cartão pessoa natural", "verde", m(99.85, 99.82), m(700, 710), q(96.0)),
+          prod("cartao_pj", "Cartão pessoa jurídica", "verde", m(99.88, 99.85), m(670, 680), q(96.5))] },
+      { id: "contas", nome: "Contas", sinal: "verde",
+        metricas: { disponibilidade: m(99.91, 99.88), latenciaP95: m(540, 560), iqf: q(98.4) },
+        naoConformidades: [],
+        produtos: [
+          prod("conta_deposito", "Conta de depósito à vista", "verde", m(99.91, 99.88), m(530, 550), q(98.6)),
+          prod("poupanca", "Conta poupança", "verde", m(99.92, 99.89), m(550, 560), q(98.3))] },
+      { id: "cadastro", nome: "Cadastro", sinal: "verde",
+        metricas: { disponibilidade: m(99.93, 99.90), latenciaP95: m(480, 470), iqf: q(98.9) },
+        naoConformidades: [],
+        produtos: [
+          prod("pessoa_natural", "Pessoa natural", "verde", m(99.93, 99.90), m(470, 460), q(99.0)),
+          prod("pessoa_juridica", "Pessoa jurídica", "verde", m(99.92, 99.89), m(490, 480), q(98.7))] }
+    ] }
+  },
+
+  /* --- Saudável: tudo verde, oficial e agora concordam --- */
+  saudavel: {
+    nome: "Saudável",
+    descricao: "Tudo conforme, sem divergência entre oficial e agora.",
+    saude: {
+      coletadoEm: "2026-12-17T08:00:00-03:00",
+      conformidade: {
+        sinal: "verde",
+        mesApurado: "2026-11",
+        itensNaoConformes: [],
+        previa: { mes: "2026-12", itensEmRisco: [] }
+      },
+      metricas: {
+        disponibilidade: {
+          meta: 99.5,
+          oficial: { valor: 99.88, anterior: 99.85, mes: "2026-12", apisNaoConformes: 0 },
+          agora:   { valor: 99.86, anterior: 99.83, dia: "2026-12-16" },
+          divergencia: "nenhuma"
+        },
+        latenciaP95: {
+          meta: null,
+          oficial: { valor: 610, anterior: 640, mes: "2026-12", apisNaoConformes: 0 },
+          agora:   { valor: 630, anterior: 650, dia: "2026-12-16" },
+          divergencia: "nenhuma"
+        },
+        iqd: {
+          meta: 95,
+          oficial: { valor: 97.4, anterior: 97.1, mes: "2026-11" },
+          agora: null,
+          divergencia: null
+        }
+      },
+      ranking: { criterio: "IQD", mes: "2026-11", posicao: 3, total: 42, mediana: 94.1 },
+      importacoes: IMPORTACOES_EM_DIA
+    },
+    dominios: { dominios: [
+      { id: "investimentos", nome: "Investimentos", sinal: "verde",
+        metricas: { disponibilidade: m(99.80, 99.78), latenciaP95: m(690, 700), iqf: q(96.4) },
+        naoConformidades: [],
+        produtos: [
+          prod("renda_variavel", "Renda variável", "verde", m(99.74, 99.72), m(760, 780), q(95.9)),
+          prod("fundos", "Fundos", "verde", m(99.79, 99.77), m(690, 700), q(96.2)),
+          prod("tesouro", "Tesouro Direto", "verde", m(99.81, 99.79), m(680, 690), q(96.3)),
+          prod("renda_fixa_credito", "Renda fixa crédito", "verde", m(99.82, 99.80), m(650, 660), q(96.6)),
+          prod("renda_fixa_bancaria", "Renda fixa bancária", "verde", m(99.84, 99.82), m(620, 630), q(97.0))] },
+      { id: "credito", nome: "Crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.84, 99.83), latenciaP95: m(720, 730), iqf: q(97.3) },
+        naoConformidades: [],
+        produtos: [
+          prod("financiamentos", "Financiamentos", "verde", m(99.82, 99.81), m(760, 770), q(97.0)),
+          prod("adiantamento", "Adiantamento a depositantes", "verde", m(99.84, 99.83), m(710, 720), q(97.3)),
+          prod("emprestimos", "Empréstimos", "verde", m(99.86, 99.85), m(690, 700), q(97.7))] },
+      { id: "cartao", nome: "Cartão de crédito", sinal: "verde",
+        metricas: { disponibilidade: m(99.86, 99.84), latenciaP95: m(650, 660), iqf: q(96.8) },
+        naoConformidades: [],
+        produtos: [
+          prod("cartao_pf", "Cartão pessoa natural", "verde", m(99.85, 99.83), m(660, 670), q(96.6)),
+          prod("cartao_pj", "Cartão pessoa jurídica", "verde", m(99.88, 99.86), m(640, 650), q(97.0))] },
+      { id: "pagamentos", nome: "Pagamentos", sinal: "verde",
+        metricas: { disponibilidade: m(99.89, 99.86), latenciaP95: m(640, 660), iqf: q(98.0) },
+        naoConformidades: [],
+        produtos: [
+          prod("pix", "Pix", "verde", m(99.90, 99.87), m(600, 620), q(98.3)),
+          prod("pix_automatico", "Pix automático", "verde", m(99.88, 99.85), m(680, 700), q(97.7)),
+          prod("sem_redirecionamento", "Pagamento sem redirecionamento", "verde", m(99.89, 99.86), m(650, 670), q(97.9))] },
+      { id: "contas", nome: "Contas", sinal: "verde",
+        metricas: { disponibilidade: m(99.91, 99.90), latenciaP95: m(530, 540), iqf: q(98.5) },
+        naoConformidades: [],
+        produtos: [
+          prod("conta_deposito", "Conta de depósito à vista", "verde", m(99.91, 99.90), m(520, 530), q(98.7)),
+          prod("poupanca", "Conta poupança", "verde", m(99.92, 99.91), m(540, 550), q(98.4))] },
+      { id: "cadastro", nome: "Cadastro", sinal: "verde",
+        metricas: { disponibilidade: m(99.93, 99.92), latenciaP95: m(470, 480), iqf: q(98.9) },
+        naoConformidades: [],
+        produtos: [
+          prod("pessoa_natural", "Pessoa natural", "verde", m(99.93, 99.92), m(460, 470), q(99.0)),
+          prod("pessoa_juridica", "Pessoa jurídica", "verde", m(99.92, 99.91), m(480, 490), q(98.7))] }
+    ] }
+  }
+};
+const CENARIO_PADRAO = "melhorando";
+
+/* =====================================================================
+   2) CONFIG_TELA — textos, unidades, casas decimais e validade.
+   ===================================================================== */
+const CONFIG_TELA = {
+  nomeInstituicao: "Dream Bank",
+  fuso: "America/Sao_Paulo",
+  atualizarACadaSegundos: 300,   // 0 desliga a atualização automática
+
+  // Rótulo grande do topo para conformidade.sinal
+  rotulosConformidade: { verde: "Conforme", amarelo: "Em atenção", vermelho: "Não conforme", cinza: "Sem dados" },
+  // Rótulo curto para o sinal de cada domínio e produto
+  rotulosSinal: { verde: "Em dia", amarelo: "Atenção", vermelho: "Causa não conformidade", cinza: "Sem dados" },
+  // Contagem acima da lista de domínios: [singular, plural]
+  rotulosContagem: { vermelho: ["causa não conformidade", "causam não conformidade"], amarelo: ["em atenção", "em atenção"], verde: ["em dia", "em dia"] },
+
+  // Nome dos itens regulatórios (a prévia só traz o código)
+  nomesDosItens: { "2.1 I": "Tempo de resposta", "2.1 II": "Disponibilidade", "2.1 III": "Sobrecarga", "2.5": "Qualidade de dados (IQF)" },
+
+  // Números. sufixo = o que vem colado no valor; casas = casas decimais.
+  metricas: {
+    disponibilidade: { titulo: "Disponibilidade", sufixo: "%",   casas: 2, unidadeVariacao: "p.p.", regua: { min: 98.5, max: 100 } },
+    latenciaP95:     { titulo: "Tempo de resposta (p95)", sufixo: " ms", casas: 0, unidadeVariacao: "ms", regua: { min: 400, max: 1600 } },
+    iqd:             { titulo: "IQD", sufixo: "%",   casas: 1, unidadeVariacao: "p.p." },
+    iqf:             { titulo: "Qualidade (IQF)", sufixo: "%", casas: 1, unidadeVariacao: "p.p." }
+  },
+  textoSemMeta: "Sem meta fixa: o aviso dispara quando o agora piora mais de 15% contra o oficial.",
+  notaIqd: "Só existe o número oficial: ainda não há fonte interna de qualidade de dados.",
+
+  // Importações: nome, origem e validade em dias (Dynatrace 2, QuickSight 35)
+  importacoes: {
+    dynatrace:    { rotulo: "Dynatrace (agora)",          validadeDias: 2 },
+    resiliencia:  { rotulo: "Resiliência de APIs",        validadeDias: 35 },
+    conformidade: { rotulo: "Conformidade",               validadeDias: 35 },
+    iqd:          { rotulo: "IQD e IQF",                  validadeDias: 35 }
+  }
+};
+
+/* =====================================================================
+   3) REGRAS_DE_COR — a API já manda o sinal e a divergência prontos.
+   Aqui só se decide COMO pintar. A tela não recalcula regra de negócio.
+   As classes "verde", "amarelo", "vermelho", "azul" e "cinza" usam os
+   tokens de cor do <style> (--verde, --amarelo...).
+   ===================================================================== */
+const REGRAS_DE_COR = {
+  // sinal da API → classe. Valor desconhecido ou ausente → "cinza".
+  sinal: { verde: "verde", amarelo: "amarelo", vermelho: "vermelho" },
+
+  // divergência da API → selo. null = não mostra selo.
+  divergencia: {
+    antecipada:  { rotulo: "Aviso antecipado", classe: "amarelo" }, // agora fora, oficial ainda dentro
+    recuperando: { rotulo: "Recuperando",      classe: "azul" },    // oficial fora, agora já voltou
+    nenhuma: null
+  },
+
+  // Variação contra o anterior (única conta da tela, junto com a validade).
+  // melhorQuando: "maior" ou "menor". Abaixo da tolerância vira "estável".
+  variacao: {
+    disponibilidade: { melhorQuando: "maior", tolerancia: 0.01 },
+    latenciaP95:     { melhorQuando: "menor", tolerancia: 5 },
+    iqd:             { melhorQuando: "maior", tolerancia: 0.05 }
+  },
+
+  // Importação: em dia → verde; passou da validade → amarelo.
+  importacaoEmDia: "verde",
+  importacaoVencida: "amarelo"
+};
+
+/* =====================================================================
+   4) carregarDados() — ÚNICO ponto de troca entre mock e API real.
+   Deve devolver { saude, dominios } no formato do CONTRATOS.md.
+   ===================================================================== */
+async function carregarDados() {
+  // HOJE (demonstração): devolve o cenário escolhido.
+  const c = CENARIOS[cenarioEscolhido()];
+  return { saude: c.saude, dominios: c.dominios };
+
+  /* PRODUÇÃO: apague as duas linhas acima e use isto.
+     A API é C#/.NET e devolve JSON em camelCase (padrão do System.Text.Json).
+  const opcoes = { headers: { Accept: "application/json" } };
+  const [rSaude, rDominios] = await Promise.all([
+    fetch("/api/saude", opcoes),
+    fetch("/api/saude/dominios", opcoes)
+  ]);
+  if (!rSaude.ok) throw new Error("GET /api/saude: HTTP " + rSaude.status);
+  if (!rDominios.ok) throw new Error("GET /api/saude/dominios: HTTP " + rDominios.status);
+  return { saude: await rSaude.json(), dominios: await rDominios.json() };
+  */
+}
+
+// SÓ PARA DEMONSTRAÇÃO: lê ?cenario=<id> (ou #<id>) da URL. Remover em produção.
+function cenarioEscolhido() {
+  let id = "";
+  try { id = location.hash.slice(1).replace(/-/g, "_") || new URLSearchParams(location.search).get("cenario"); } catch (e) {}
+  return CENARIOS[id] ? id : CENARIO_PADRAO;
+}
+
+/* =====================================================================
+   Daqui para baixo: só desenho. Não precisa mexer para plugar dado real.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, casas) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(n);
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// "2026-11" → "nov/2026"; "2026-11" → "novembro de 2026"; "2026-12-16" → "16/12/2026"
+const mesCurto = s => { const [a, mm] = String(s).split("-"); return MESES[+mm - 1] ? MESES[+mm - 1] + "/" + a : String(s); };
+const mesLongo = s => { const [a, mm] = String(s).split("-"); return MESES_LONGOS[+mm - 1] ? MESES_LONGOS[+mm - 1] + " de " + a : String(s); };
+const diaBr = s => { const [a, mm, d] = String(s).split("-"); return d ? `${d}/${mm}/${a}` : String(s); };
+const periodoBr = s => String(s).length > 7 ? diaBr(s) : mesCurto(s);
+const dataHora = iso => new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: CONFIG_TELA.fuso }).format(new Date(iso));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const juntar = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+const classeSinal = s => REGRAS_DE_COR.sinal[s] || "cinza";
+const valorFmt = (chave, v) => fmt(v, CONFIG_TELA.metricas[chave].casas) + CONFIG_TELA.metricas[chave].sufixo;
+const nomeItem = cod => CONFIG_TELA.nomesDosItens[cod] ? `${cod} · ${CONFIG_TELA.nomesDosItens[cod]}` : cod;
+
+function pilula(sinal, rotulos = CONFIG_TELA.rotulosSinal) {
+  const c = classeSinal(sinal);
+  return `<span class="pilula ${c}">${esc(rotulos[c])}</span>`;
+}
+function selo(divergencia) {
+  const s = REGRAS_DE_COR.divergencia[divergencia];
+  return s ? `<span class="selo ${s.classe}">${esc(s.rotulo)}</span>` : "";
+}
+
+// Variação contra o anterior: "▲ 0,36 p.p. melhor"
+function variacao(chave, atual, anterior, contra) {
+  if (anterior == null) return "";
+  const r = REGRAS_DE_COR.variacao[chave], cfg = CONFIG_TELA.metricas[chave];
+  const diff = atual - anterior;
+  if (Math.abs(diff) < r.tolerancia) return `<p class="delta"><b>Estável</b> ${esc(contra)}</p>`;
+  const melhorou = r.melhorQuando === "maior" ? diff > 0 : diff < 0;
+  return `<p class="delta"><span class="${melhorou ? "melhor" : "pior"}"><b>${diff > 0 ? "▲" : "▼"} ${esc(fmt(Math.abs(diff), cfg.casas))} ${esc(cfg.unidadeVariacao)}</b> ${melhorou ? "melhor" : "pior"}</span> ${esc(contra)}</p>`;
+}
+
+// Régua: oficial (anel) e agora (ponto) na mesma escala; meta tracejada.
+function regua(chave, met) {
+  const g = CONFIG_TELA.metricas[chave].regua;
+  if (!g) return "";
+  const pos = v => Math.max(0, Math.min(100, (v - g.min) / (g.max - g.min) * 100));
+  const rot = v => Math.max(9, Math.min(91, pos(v)));  // rótulo não sai do cartão
+  const of = met.oficial.valor, ag = met.agora.valor;
+  return `<div class="regua" role="img" aria-label="Oficial ${esc(valorFmt(chave, of))}, agora ${esc(valorFmt(chave, ag))}">
+    <div class="eixo"></div>
+    ${met.meta != null ? `<div class="mt" style="left:${pos(met.meta)}%"></div>` : ""}
+    <div class="mk of" style="left:${pos(of)}%"></div><div class="mk ag" style="left:${pos(ag)}%"></div>
+    <span class="l-of" style="left:${rot(of)}%">oficial</span><span class="l-ag" style="left:${rot(ag)}%">agora</span>
+  </div>`;
+}
+
+/* ---------- topo: conformidade ---------- */
+function renderTopo(s) {
+  const c = s.conformidade, cls = classeSinal(c.sinal);
+  $("sinal").className = "sinal " + cls;
+  $("sinal-rotulo").textContent = CONFIG_TELA.rotulosConformidade[cls];
+  const nc = c.itensNaoConformes || [];
+  $("sinal-motivo").textContent = nc.length
+    ? `${cap(mesLongo(c.mesApurado))} fechou com ${plural(nc.length, "item não conforme", "itens não conformes")}.`
+    : `${cap(mesLongo(c.mesApurado))} fechou sem itens não conformes.`;
+
+  const risco = (c.previa && c.previa.itensEmRisco) || [];
+  const lista = (itens, vazio) => itens.length ? `<ul>${itens.map(t => `<li>${t}</li>`).join("")}</ul>` : `<ul><li class="vazio">${esc(vazio)}</li></ul>`;
+  $("fichas").innerHTML =
+    `<div class="ficha ${cls}"><h3>Não conformes em ${esc(mesCurto(c.mesApurado))}</h3>${lista(nc.map(i => `<b>${esc(i.item)}</b> ${esc(i.nome)}`), "Nenhum")}</div>` +
+    `<div class="ficha amarelo"><h3>Em risco na prévia de ${esc(mesCurto(c.previa ? c.previa.mes : ""))}</h3>${lista(risco.map(cod => `<b>${esc(cod)}</b> ${esc(CONFIG_TELA.nomesDosItens[cod] || "")}`), "Nenhum")}</div>`;
+
+  // Frase da diferença oficial × agora, montada a partir das divergências da API
+  const nomes = tipo => Object.keys(s.metricas).filter(k => s.metricas[k] && s.metricas[k].divergencia === tipo).map(k => CONFIG_TELA.metricas[k].titulo.toLowerCase());
+  const recup = nomes("recuperando"), antec = nomes("antecipada"), frases = [];
+  if (recup.length) frases.push(`<span class="azul"><b>Recuperando</b></span> em ${esc(juntar(recup))}: o Dynatrace já voltou ao normal e o BACEN ainda mostra o período ruim.`);
+  if (antec.length) frases.push(`<span class="amarelo"><b>Aviso antecipado</b></span> em ${esc(juntar(antec))}: o Dynatrace já está fora da meta e o BACEN ainda não pegou.`);
+  const dif = $("diferenca");
+  dif.className = "diferenca " + (antec.length ? "amarelo" : "azul");
+  dif.innerHTML = frases.join("<br>");
+  dif.hidden = !frases.length;
+
+  const vencidas = (s.importacoes || []).filter(i => importacaoVencida(i, s.coletadoEm)).length;
+  $("coleta").innerHTML = `Última coleta: ${esc(dataHora(s.coletadoEm))} (horário de Brasília)` +
+    (vencidas ? ` · <b>${esc(plural(vencidas, "importação vencida", "importações vencidas"))}</b>, veja o rodapé` : "");
+}
+
+/* ---------- três números ---------- */
+function renderComparativo(chave, met) {
+  const cfg = CONFIG_TELA.metricas[chave], of = met.oficial, ag = met.agora;
+  const apis = of.apisNaoConformes;
+  $("c-" + chave).innerHTML = `
+    <div class="comp-cab"><h3>${esc(cfg.titulo)}</h3>${selo(met.divergencia)}</div>
+    <div class="par">
+      <div>
+        <p class="fonte"><b>Oficial</b> · BACEN · ${esc(mesCurto(of.mes))}</p>
+        <p class="valor num">${esc(fmt(of.valor, cfg.casas))}<small>${esc(cfg.sufixo.trim())}</small></p>
+        ${variacao(chave, of.valor, of.anterior, "vs. safra anterior")}
+        ${apis != null ? `<p class="extra">${apis ? esc(plural(apis, "API não conforme", "APIs não conformes")) : "Nenhuma API não conforme"}</p>` : ""}
+      </div>
+      <div>
+        <p class="fonte"><b>Agora</b> · Dynatrace · ${esc(diaBr(ag.dia).slice(0, 5))}</p>
+        <p class="valor num">${esc(fmt(ag.valor, cfg.casas))}<small>${esc(cfg.sufixo.trim())}</small></p>
+        ${variacao(chave, ag.valor, ag.anterior, "vs. dia anterior")}
+      </div>
+    </div>
+    ${regua(chave, met)}
+    <p class="meta">${met.meta != null ? `Meta ≥ ${esc(valorFmt(chave, met.meta))}` : esc(CONFIG_TELA.textoSemMeta)}</p>`;
+}
+
+function renderIqd(met) {
+  const cfg = CONFIG_TELA.metricas.iqd, of = met.oficial;
+  // IQD só tem oficial (agora: null): um valor só, sem lado vazio.
+  $("c-iqd").innerHTML = `
+    <div class="comp-cab"><h3>${esc(cfg.titulo)} · qualidade de dados</h3>${selo(met.divergencia)}</div>
+    <div>
+      <p class="fonte"><b>Oficial</b> · BACEN · ${esc(mesCurto(of.mes))}</p>
+      <p class="valor num">${esc(fmt(of.valor, cfg.casas))}<small>%</small></p>
+      ${variacao("iqd", of.valor, of.anterior, "vs. mês anterior")}
+    </div>
+    <p class="nota">${esc(CONFIG_TELA.notaIqd)}</p>
+    <p class="meta">${met.meta != null ? `Meta ≥ ${esc(valorFmt("iqd", met.meta))}` : ""}</p>`;
+}
+
+function renderRanking(r) {
+  const pct = r.total > 1 ? (r.posicao - 1) / (r.total - 1) * 100 : 0;
+  $("c-ranking").innerHTML = `
+    <h3>Posição no ecossistema</h3>
+    <p class="posicao num">${esc(r.posicao)}º <span>de ${esc(r.total)}</span></p>
+    <div><div class="trilha"><i style="left:${pct}%"></i></div><div class="extremos"><span>1º</span><span>${esc(r.total)}º</span></div></div>
+    <p class="fonte">${esc(r.criterio)} · ${esc(mesCurto(r.mes))} · mediana do ecossistema <b>${esc(fmt(r.mediana, 1))}%</b></p>`;
+}
+
+/* ---------- domínios ---------- */
+function blocoMetricas(met) {
+  return ["disponibilidade", "latenciaP95", "iqf"].map(chave => {
+    const x = met[chave];
+    if (!x) return "";
+    return `<div class="m">
+      <p class="m-t">${esc(CONFIG_TELA.metricas[chave].titulo)}</p>
+      <p class="m-v"><span><b>${esc(valorFmt(chave, x.oficial))}</b>oficial</span>${x.agora != null ? `<span><b>${esc(valorFmt(chave, x.agora))}</b>agora</span>` : ""}</p>
+      ${selo(x.divergencia)}
+    </div>`;
+  }).join("");
+}
+
+function linha(item) {
+  return `<div class="linha-d">
+    <div class="nome"><h3>${esc(item.nome)}</h3>${pilula(item.sinal)}</div>
+    <div class="metricas">${blocoMetricas(item.metricas || {})}</div>
+  </div>`;
+}
+
+function renderDominios(resposta, abertos) {
+  const lista = (resposta && resposta.dominios) || [];
+  const conta = { vermelho: 0, amarelo: 0, verde: 0 };
+  lista.forEach(d => { if (conta[d.sinal] != null) conta[d.sinal]++; });
+  $("contagem").innerHTML = ["vermelho", "amarelo", "verde"].filter(k => conta[k])
+    .map(k => `<span class="pilula ${k}">${esc(plural(conta[k], ...CONFIG_TELA.rotulosContagem[k]))}</span>`).join("");
+
+  // A ordem vem pronta da API (vermelho, amarelo, pior disponibilidade).
+  $("dominios").innerHTML = lista.map(d => {
+    const ncs = d.naoConformidades || [], produtos = d.produtos || [];
+    return `<article class="cartao dominio">
+      ${linha(d)}
+      ${ncs.length ? `<div class="ncs">Não conformidades: ${ncs.map(n =>
+        `<span class="nc ${classeSinal(d.sinal)}"><b>${esc(n.item)}</b><code>${esc(n.api)}</code>${esc(n.produto)}</span>`).join("")}</div>` : ""}
+      ${produtos.length ? `<details data-id="${esc(d.id)}"${abertos.has(d.id) ? " open" : ""}>
+        <summary>${esc(plural(produtos.length, "produto", "produtos"))}</summary>
+        <div class="produtos">${produtos.map(p => `<div class="produto">${linha(p)}</div>`).join("")}</div>
+      </details>` : ""}
+    </article>`;
+  }).join("");
+}
+
+/* ---------- rodapé: importações ---------- */
+// Validade conta a partir de coletadoEm (o momento em que a API montou a resposta).
+function diasDesde(iso, referencia) { return (new Date(referencia) - new Date(iso)) / 86400000; }
+function importacaoVencida(i, referencia) {
+  const cfg = CONFIG_TELA.importacoes[i.fonte];
+  return !!cfg && diasDesde(i.ultimaEm, referencia) > cfg.validadeDias;
+}
+
+function renderImportacoes(s) {
+  $("imports").innerHTML = (s.importacoes || []).map(i => {
+    const cfg = CONFIG_TELA.importacoes[i.fonte] || { rotulo: i.fonte, validadeDias: null };
+    const dias = Math.floor(diasDesde(i.ultimaEm, s.coletadoEm));
+    const vencida = importacaoVencida(i, s.coletadoEm);
+    const estado = cfg.validadeDias == null ? ""
+      : vencida ? `<span class="pilula ${REGRAS_DE_COR.importacaoVencida}">Vencida: ${esc(plural(dias, "dia", "dias"))} (validade ${esc(cfg.validadeDias)})</span>`
+      : `<span class="pilula ${REGRAS_DE_COR.importacaoEmDia}">Em dia</span>`;
+    return `<li><b>${esc(cfg.rotulo)}</b><span class="tab">Importado em ${esc(dataHora(i.ultimaEm))}</span><span>Período: ${esc(periodoBr(i.periodo))}</span>${estado}</li>`;
+  }).join("");
+}
+
+/* ---------- montagem ---------- */
+function render({ saude, dominios }) {
+  const abertos = new Set([...document.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  renderTopo(saude);
+  renderComparativo("disponibilidade", saude.metricas.disponibilidade);
+  renderComparativo("latenciaP95", saude.metricas.latenciaP95);
+  renderIqd(saude.metricas.iqd);
+  renderRanking(saude.ranking);
+  renderDominios(dominios, abertos);
+  renderImportacoes(saude);
+}
+
+function renderErro(erro) {
+  $("sinal").className = "sinal cinza";
+  $("sinal-rotulo").textContent = CONFIG_TELA.rotulosConformidade.cinza;
+  $("sinal-motivo").textContent = "Não foi possível carregar os dados (" + (erro && erro.message ? erro.message : "erro") + ").";
+}
+
+async function atualizar() {
+  try { render(await carregarDados()); }
+  catch (e) { console.warn("Sentinela: falha ao carregar dados", e); renderErro(e); }
+}
+
+document.querySelectorAll(".instituicao").forEach(el => { el.textContent = CONFIG_TELA.nomeInstituicao; });
+
+// SÓ PARA DEMONSTRAÇÃO: seletor de cenário no rodapé. Remover em produção.
+const seletor = $("cenario");
+seletor.innerHTML = Object.keys(CENARIOS).map(id => `<option value="${esc(id)}">${esc(CENARIOS[id].nome)}</option>`).join("");
+seletor.value = cenarioEscolhido();
+seletor.addEventListener("change", () => { location.hash = seletor.value.replace(/_/g, "-"); });
+window.addEventListener("hashchange", () => { seletor.value = cenarioEscolhido(); atualizar(); });
+
+atualizar();
+if (CONFIG_TELA.atualizarACadaSegundos > 0) setInterval(atualizar, CONFIG_TELA.atualizarACadaSegundos * 1000);
+}
+</script>
+</body>
+</html>
