@@ -23,6 +23,8 @@ Fluxo: dentro do Dream Bank, você exporta os CSVs, importa no web app (C#), o b
 - Frações do QuickSight (0 a 1) viram percentual (0 a 100). Valor fora de 0 a 1 rejeita o arquivo: o formato do painel mudou.
 - Reimportar um período **substitui** as linhas daquele período. Períodos fora do arquivo ficam, para o histórico não sumir.
 - Linha que não se entende é contada e rejeitada, sem derrubar a importação. A importação devolve lidas, gravadas e rejeitadas (com as 5 primeiras razões).
+- **Ausência nunca vira valor bom.** Campo vazio que decide saúde (erros, situação, não conformidade, disponibilidade, p95) fica **desconhecido**, nunca 0, `C` ou 100%. Desconhecido fica fora das médias e não conta como conforme.
+- Se mais de 10% das linhas forem rejeitadas, a importação é recusada inteira: nada é gravado, e a resposta diz por quê. Um arquivo meio lido daria números bons com pouca base.
 
 ## 1. Conformidade
 
@@ -38,6 +40,8 @@ Origem: dois visuais da aba Visão Geral, achados pelas colunas.
 | situacao | `situação`, `% conformidade` (o painel chama assim) | `C` ou `NC` | sim |
 
 Chave: `mes + item`. Grava só as linhas do conglomerado configurado.
+
+`situacao` diferente de `C` ou `NC` (vazio, "N/A", "Sem avaliação") vira **sem avaliação**, nunca `C`. Item que aparece em 1b (situação atual) ou em meses anteriores, mas não no mês apurado, também conta como sem avaliação naquele mês.
 
 **1b. Situação atual por item** (`conformidade_item_atual`)
 
@@ -67,6 +71,8 @@ Arquivo `metricas_*.csv` (`metrica_rota_dia`):
 
 Chave: `dia + rota + metodo`.
 
+O "agora" usa o **último dia completo** do arquivo. Um dia cortado no meio (export feito durante o dia) tem pouco volume e pode parecer saudável sem ser.
+
 **Erro ausente não é erro zero.** Se a linha não traz `erros` nem `disponibilidade`, a disponibilidade dela fica nula, e não 100%. A linha continua valendo para requisições e p95. A importação aceita a linha, mas devolve um aviso com quantas linhas ficaram sem disponibilidade (ex.: `"412 linhas sem erros nem disponibilidade"`).
 
 Arquivo `problemas_*.csv` (`problema_dynatrace`), opcional nesta fase: `problema` (id), `titulo`, `status`, `severidade`, `inicio`, `fim`, `rota`, `servico`. Aberto quando o status é `open`, `aberto`, `active` ou `ativo`.
@@ -81,11 +87,11 @@ Três visuais, um por aba, exportados da safra corrente (o valor mais novo do co
 | 2.1 II, disponibilidade | Disponibilidade | `endpoint`, `apis não conformes`, `dias fora do sla - diária`, `dias fora do sla - longa`, `disponiblidade` (o painel escreve assim) ou `disponibilidade` |
 | 2.1 III, sobrecarga | Sobrecarga | `sobrecarga`, `dias fora do sla - 0,5%`, `dias fora do sla - 5%`, `status` |
 
-O p95 entra no campo canônico `p95_ms`, em milissegundos. A importação aceita qualquer uma destas colunas, sem diferença de caixa: `p95_ms`, `p95 (ms)`, `p95`, `tempo de resposta p95`, `percentil 95`, `tempo de resposta (p95)`. Se o export usar outro nome, basta incluir no mapa de colunas da fonte, sem mudar código. Valor em segundos (menor que 30) é convertido para milissegundos.
+O p95 entra no campo canônico `p95_ms`, em milissegundos. A importação aceita qualquer uma destas colunas, sem diferença de caixa: `p95_ms`, `p95 (ms)`, `p95`, `tempo de resposta p95`, `percentil 95`, `tempo de resposta (p95)`. Se o export usar outro nome, basta incluir no mapa de colunas da fonte, sem mudar código. A unidade vem do nome da coluna ou do mapa de colunas (`p95_ms` = milissegundos, `p95_s` = segundos), nunca do tamanho do valor: um p95 de 20 ms não pode virar 20 s.
 
 Também: `dados publicados em:` (data da publicação). Limiares, se o CSV não trouxer: disponibilidade diária 95% e longa 99,5%.
 
-Grava em `resiliencia_api_mes`: `mes`, `item`, `endpoint`, `nao_conforme` (bool, `apis não conformes > 0`), `dias_fora`, `disponibilidade` (só no 2.1 II), `p95_ms` (só no 2.1 I), `publicado_em`.
+Grava em `resiliencia_api_mes`: `mes`, `item`, `endpoint`, `nao_conforme` (bool, `apis não conformes > 0`; vazio = desconhecido, não conforme `false`), `dias_fora`, `disponibilidade` (só no 2.1 II), `p95_ms` (só no 2.1 I), `publicado_em`.
 
 ## 4. IQD (Motor de Qualidade de Dados)
 
@@ -99,7 +105,7 @@ Visual "IQD por instituição", achado pelas colunas (`iqd_instituicao_mes`):
 | iqd | `iqd` | fração 0 a 1, gravada em % | sim |
 | conforme | `enquadramento` (`CONFORME` / `NÃO CONFORME`) | bool | não (ausente = `iqd ≥ 95`) |
 
-Chave: `mes + instituicao`. Grava **todas** as instituições do ecossistema: o ranking precisa delas.
+Chave: `mes + instituicao`. Grava **todas** as instituições do ecossistema: o ranking precisa delas. Se a instituição configurada não aparece no arquivo, a importação é recusada: sem ela, não há IQD nem posição.
 
 Derivados por mês:
 - **Posição** da instituição do Dream Bank: `1 + quantas instituições têm IQD maior`, de `N` instituições no mês.
@@ -146,11 +152,12 @@ Regras:
   1. `cinza` se a Conformidade nunca foi importada (ver "Sem dados"). Nada abaixo é avaliado.
   2. `vermelho` se algum item está `NC` no último mês apurado.
   3. `amarelo` se está tudo `C`, mas a Resiliência tem API não conforme no mês corrente ou alguma métrica está com divergência `antecipada`.
-  4. `verde` só quando a Conformidade existe e todos os itens do último mês apurado estão `C`. Verde nunca é o valor padrão.
+  4. `amarelo` se não há `NC`, mas algum item está **sem avaliação** no mês apurado.
+  5. `verde` só quando a Conformidade existe e todos os itens do último mês apurado estão `C`. Verde nunca é o valor padrão.
   
   O Dynatrace nunca muda o sinal sozinho: sem Conformidade, ele não tira o sinal do cinza.
-- **Oficial:** sai da Resiliência, safra corrente. Disponibilidade é a média das APIs da aba Disponibilidade; p95 é a média do `p95_ms` das APIs da aba Tempo de Resposta. O painel não traz requisições, então a média é simples. `apisNaoConformes` conta as APIs com `apis não conformes > 0`. O `anterior` é a safra fechada.
-- **Agora:** sai do último dia do Dynatrace, ponderado por requisições entre as rotas. Rota com disponibilidade nula fica fora da média; se nenhuma rota do dia tem disponibilidade, o `agora` da disponibilidade vem `null` (ver "Sem dados"), nunca 100%. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
+- **Oficial:** sai da Resiliência, safra corrente. Disponibilidade é a média das APIs da aba Disponibilidade; p95 é a média do `p95_ms` das APIs da aba Tempo de Resposta. O painel não traz requisições, então a média é simples. API com valor vazio fica fora da média; se nenhuma tem valor, o `oficial` daquela métrica vem `null`. `apisNaoConformes` conta as APIs com `apis não conformes > 0`, e `apisSemAvaliacao` conta as desconhecidas. O `anterior` é a safra fechada.
+- **Agora:** sai do último dia completo do Dynatrace, ponderado por requisições entre as rotas. Rota com disponibilidade nula fica fora da média; se nenhuma rota do dia tem disponibilidade, o `agora` da disponibilidade vem `null` (ver "Sem dados"), nunca 100%. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
 - **Divergência:** `antecipada` quando o agora está fora da meta e o oficial está dentro (o aviso antecipado); `recuperando` quando o oficial está fora e o agora já voltou pra dentro; `nenhuma` quando os dois concordam. Sem meta, compara a variação: o agora piorando mais de 15% contra o oficial também é `antecipada`.
 - **IQD:** só existe oficial, o do último mês importado. Não há fonte interna de qualidade de dado nesta fase, então `agora` e `divergencia` vêm nulos.
 - **Importações:** a última de cada fonte. A tela avisa quando a importação passa da validade (Dynatrace 2 dias, QuickSight 35 dias).
@@ -199,7 +206,7 @@ Exemplo, primeiro uso, com só o Dynatrace importado:
 
 Responde: o Dream Bank está não conforme, mas **quais domínios puxam isso pra baixo?**
 
-**Como cada dado chega no domínio.** A rota dá a família de API (`/open-banking/<familia>/v<n>`), e a família dá o domínio e o produto. O mapa é o `dominios.yaml` da V1, que vai como configuração. Ele já tem os domínios: cadastro, contas, cartão, crédito (empréstimos, financiamentos...), investimentos (renda fixa bancária, renda fixa crédito, fundos, Tesouro, renda variável), câmbio, seguros, pagamentos, consentimentos e plataforma.
+**Como cada dado chega no domínio.** A rota dá a família de API (`/open-banking/<familia>/v<n>`), e a família dá o domínio e o produto. Rota que não casa com nenhum domínio vai para o grupo **Sem domínio**, que aparece na lista como qualquer outro. Nunca é descartada: uma rota falhando sem domínio não pode sumir da tela. O mapa é o `dominios.yaml` da V1, que vai como configuração. Ele já tem os domínios: cadastro, contas, cartão, crédito (empréstimos, financiamentos...), investimentos (renda fixa bancária, renda fixa crédito, fundos, Tesouro, renda variável), câmbio, seguros, pagamentos, consentimentos e plataforma.
 
 | Número | Por domínio sai de | Observação |
 |---|---|---|
