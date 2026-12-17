@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sentinela OPF saúde</title>
-<meta name="claude:search" content="Cockpit de uma página sobre a saúde de uma instituição no Open Finance. Compara a foto oficial do regulador com o agora do monitoramento interno: sinal de conformidade verde, amarelo ou vermelho, disponibilidade, tempo de resposta p95 e IQD lado a lado, ranking no ecossistema, domínios e produtos que puxam a nota para baixo e validade das importações. Semáforo, scorecard regulatório, com cenários fictícios.">
+<meta name="claude:search" content="Cockpit de uma página sobre a saúde de uma instituição no Open Finance. Compara a foto oficial do regulador com o agora do monitoramento interno: sinal de conformidade verde, amarelo ou vermelho, disponibilidade, tempo de resposta p95 e IQD lado a lado, ranking no ecossistema, domínios e produtos que puxam a nota para baixo e validade das importações. Fonte nunca importada aparece em cinza como sem dados, e dado vencido traz aviso da data. Semáforo, scorecard regulatório, com cenários fictícios.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,6 +104,8 @@ header{background:var(--faixa);color:var(--faixa-ink);margin-top:calc(-1*env(saf
 .ficha li{font-weight:600}
 .ficha li b{color:var(--cf)}
 .ficha .vazio{color:var(--faixa-suave);font-weight:400}
+.ficha p.vazio{margin:0;font-size:15px}
+header .aviso{color:var(--cf);margin-top:8px}
 .diferenca{margin:clamp(16px,2vw,22px) 0 0;padding:12px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--cf) 55%,transparent);background:color-mix(in srgb,var(--cf) 12%,transparent);font-size:clamp(15px,1.4vw,17px)}
 .diferenca b{color:var(--cf)}
 .coleta{margin:14px 0 0;color:var(--faixa-suave);font-size:14px}
@@ -136,6 +138,15 @@ section+section{margin-top:clamp(32px,4.4vw,56px)}
 .extra{margin-top:2px}
 .meta{margin:0;font-size:14px;color:var(--suave);border-top:1px solid var(--linha);padding-top:10px}
 .nota{margin:0;font-size:14px;color:var(--suave);background:var(--cinza-fundo);border-radius:10px;padding:8px 12px}
+
+/* sem dados (fonte nunca importada) e aviso de desatualizado */
+.semdado{margin:6px 0 0;border:1px dashed color-mix(in srgb,var(--cinza) 55%,transparent);background:color-mix(in srgb,var(--cinza-fundo) 60%,transparent);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.semdado.grande{margin:0;min-height:120px;justify-content:center;align-items:center;text-align:center;padding:20px 16px}
+.sd-t{margin:0;font:700 clamp(18px,1.7vw,22px)/1.2 "Red Hat Display","Red Hat Text",system-ui,sans-serif;color:var(--cinza)}
+.sd-p{margin:0;font-size:14px;color:var(--suave)}
+.aviso{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--c)}
+.aviso::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;border:2px solid currentColor}
+.m-v b.ausente{color:var(--suave)}
 
 /* régua: oficial (anel) e agora (ponto) na mesma escala, com a meta tracejada */
 .regua{position:relative;height:58px;margin:2px 6px 0}
@@ -191,7 +202,8 @@ footer{padding-block:0 clamp(28px,4vw,48px)}
 .imports{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 .imports li{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--suave)}
 .imports li b{color:var(--ink);font-size:15px}
-.imports .pilula{align-self:flex-start;margin-top:4px;font-size:13px;white-space:normal}
+.imports .pilula{align-self:flex-start;margin-top:auto;font-size:13px;white-space:normal}
+.imports li>span:nth-last-child(2){margin-bottom:4px}
 .rodape{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-top:18px;font-size:13px;color:var(--suave)}
 .demo{display:flex;align-items:center;gap:8px}
 .demo select{font:inherit;font-size:16px;color:var(--ink);background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:6px 10px;min-height:40px}
@@ -216,6 +228,7 @@ footer{padding-block:0 clamp(28px,4vw,48px)}
             <p class="rotulo-topo">Conformidade</p>
             <h1 id="sinal-rotulo">Carregando…</h1>
             <p class="motivo" id="sinal-motivo"></p>
+            <div id="sinal-aviso"></div>
           </div>
         </div>
         <p class="diferenca" id="diferenca" hidden></p>
@@ -281,6 +294,8 @@ footer{padding-block:0 clamp(28px,4vw,48px)}
 //   q(93.4)                     → { oficial: 93.4, agora: null, divergencia: null }  (IQF: só oficial)
 const m = (oficial, agora, divergencia = "nenhuma") => ({ oficial, agora, divergencia });
 const q = oficial => ({ oficial, agora: null, divergencia: null });
+//   a(99.7)                     → { oficial: null, agora: 99.7, divergencia: null }  (só o Dynatrace importado)
+const a = agora => ({ oficial: null, agora, divergencia: null });
 const prod = (id, nome, sinal, disponibilidade, latenciaP95, iqf) => ({ id, nome, sinal, metricas: { disponibilidade, latenciaP95, iqf } });
 
 const IMPORTACOES_EM_DIA = [
@@ -625,8 +640,72 @@ const CENARIOS = {
           prod("pessoa_natural", "Pessoa natural", "verde", m(99.93, 99.92), m(460, 470), q(99.0)),
           prod("pessoa_juridica", "Pessoa jurídica", "verde", m(99.92, 99.91), m(480, 490), q(98.7))] }
     ] }
+  },
+
+  /* --- Primeiro uso: só o Dynatrace importado (exemplo da seção "Sem dados" do contrato) --- */
+  primeiro_uso: {
+    nome: "Primeiro uso",
+    descricao: "Só o Dynatrace foi importado. Conformidade, Resiliência e IQD nunca foram importados: nada pode aparecer como verde.",
+    saude: {
+      coletadoEm: "2026-12-17T10:00:00-03:00",
+      conformidade: { sinal: "cinza", semDados: "nunca_importado", mesApurado: null, itensNaoConformes: null, previa: null },
+      metricas: {
+        disponibilidade: { meta: 99.5, oficial: null, agora: { valor: 99.81, anterior: 99.74, dia: "2026-12-16" }, divergencia: null },
+        latenciaP95:     { meta: null, oficial: null, agora: { valor: 720, anterior: 745, dia: "2026-12-16" }, divergencia: null },
+        iqd:             { meta: 95, oficial: null, agora: null, divergencia: null, semDados: "nunca_importado" }
+      },
+      ranking: null,
+      importacoes: [
+        { fonte: "dynatrace",    ultimaEm: "2026-12-17T07:40:00-03:00", periodo: "2026-12-16" },
+        { fonte: "resiliencia",  ultimaEm: null, periodo: null },
+        { fonte: "conformidade", ultimaEm: null, periodo: null },
+        { fonte: "iqd",          ultimaEm: null, periodo: null }
+      ]
+    },
+    dominios: { dominios: [
+      { id: "investimentos", nome: "Investimentos", sinal: "cinza",
+        metricas: { disponibilidade: a(99.72), latenciaP95: a(790), iqf: q(null) },
+        naoConformidades: [],
+        produtos: [
+          prod("renda_variavel", "Renda variável", "cinza", a(99.58), a(880), q(null)),
+          prod("fundos", "Fundos", "cinza", a(99.74), a(760), q(null)),
+          prod("tesouro", "Tesouro Direto", "cinza", a(99.80), a(700), q(null))] },
+      { id: "pagamentos", nome: "Pagamentos", sinal: "cinza",
+        metricas: { disponibilidade: a(99.80), latenciaP95: a(810), iqf: q(null) },
+        naoConformidades: [],
+        produtos: [
+          prod("pix", "Pix", "cinza", a(99.84), a(650), q(null)),
+          prod("pix_automatico", "Pix automático", "cinza", a(99.76), a(920), q(null))] },
+      { id: "contas", nome: "Contas", sinal: "cinza",
+        metricas: { disponibilidade: a(99.90), latenciaP95: a(560), iqf: q(null) },
+        naoConformidades: [],
+        produtos: [
+          prod("conta_deposito", "Conta de depósito à vista", "cinza", a(99.90), a(550), q(null)),
+          prod("poupanca", "Conta poupança", "cinza", a(99.91), a(570), q(null))] }
+    ] }
   }
 };
+
+/* --- Desatualizado: igual ao "melhorando", mas Conformidade e IQD passaram da validade.
+       A API manda o último valor com desatualizado: true e dadosDe (data da importação). --- */
+CENARIOS.desatualizado = (() => {
+  const c = JSON.parse(JSON.stringify(CENARIOS.melhorando));
+  const s = c.saude;
+  c.nome = "Dados desatualizados";
+  c.descricao = "Mesmo quadro do \"Mal, mas melhorando\", mas Conformidade e IQD não são importados desde outubro. A cor é a última conhecida, com o aviso da data.";
+  Object.assign(s.conformidade, { desatualizado: true, dadosDe: "2026-10-27T10:15:00-03:00", mesApurado: "2026-09",
+    previa: { mes: "2026-10", itensEmRisco: ["2.1 II", "2.1 I"] } });
+  Object.assign(s.metricas.iqd, { desatualizado: true, dadosDe: "2026-10-29T09:30:00-03:00" });
+  s.metricas.iqd.oficial.mes = "2026-10";
+  Object.assign(s.ranking, { desatualizado: true, dadosDe: "2026-10-29T09:30:00-03:00", mes: "2026-10" });
+  s.importacoes = [
+    { fonte: "dynatrace",    ultimaEm: "2026-12-17T07:40:00-03:00", periodo: "2026-12-16" },
+    { fonte: "resiliencia",  ultimaEm: "2026-12-16T18:20:00-03:00", periodo: "2026-12" },
+    { fonte: "conformidade", ultimaEm: "2026-10-27T10:15:00-03:00", periodo: "2026-09" },
+    { fonte: "iqd",          ultimaEm: "2026-10-29T09:30:00-03:00", periodo: "2026-10" }
+  ];
+  return c;
+})();
 const CENARIO_PADRAO = "melhorando";
 
 /* =====================================================================
@@ -642,20 +721,39 @@ const CONFIG_TELA = {
   // Rótulo curto para o sinal de cada domínio e produto
   rotulosSinal: { verde: "Em dia", amarelo: "Atenção", vermelho: "Causa não conformidade", cinza: "Sem dados" },
   // Contagem acima da lista de domínios: [singular, plural]
-  rotulosContagem: { vermelho: ["causa não conformidade", "causam não conformidade"], amarelo: ["em atenção", "em atenção"], verde: ["em dia", "em dia"] },
+  rotulosContagem: { vermelho: ["causa não conformidade", "causam não conformidade"], amarelo: ["em atenção", "em atenção"], verde: ["em dia", "em dia"], cinza: ["sem dados", "sem dados"] },
 
   // Nome dos itens regulatórios (a prévia só traz o código)
   nomesDosItens: { "2.1 I": "Tempo de resposta", "2.1 II": "Disponibilidade", "2.1 III": "Sobrecarga", "2.5": "Qualidade de dados (IQF)" },
 
   // Números. sufixo = o que vem colado no valor; casas = casas decimais.
+  // fontes = de qual importação sai cada lado (usado no pedido "Importe <fonte>").
+  // Sem fontes.agora, a métrica não tem lado "agora" (IQD e IQF).
   metricas: {
-    disponibilidade: { titulo: "Disponibilidade", sufixo: "%",   casas: 2, unidadeVariacao: "p.p.", regua: { min: 98.5, max: 100 } },
-    latenciaP95:     { titulo: "Tempo de resposta (p95)", sufixo: " ms", casas: 0, unidadeVariacao: "ms", regua: { min: 400, max: 1600 } },
-    iqd:             { titulo: "IQD", sufixo: "%",   casas: 1, unidadeVariacao: "p.p." },
-    iqf:             { titulo: "Qualidade (IQF)", sufixo: "%", casas: 1, unidadeVariacao: "p.p." }
+    disponibilidade: { titulo: "Disponibilidade", sufixo: "%",   casas: 2, unidadeVariacao: "p.p.", regua: { min: 98.5, max: 100 }, fontes: { oficial: "Resiliência", agora: "Dynatrace" } },
+    latenciaP95:     { titulo: "Tempo de resposta (p95)", sufixo: " ms", casas: 0, unidadeVariacao: "ms", regua: { min: 400, max: 1600 }, fontes: { oficial: "Resiliência", agora: "Dynatrace" } },
+    iqd:             { titulo: "IQD", sufixo: "%",   casas: 1, unidadeVariacao: "p.p.", fontes: { oficial: "IQD" } },
+    iqf:             { titulo: "Qualidade (IQF)", sufixo: "%", casas: 1, unidadeVariacao: "p.p.", fontes: { oficial: "IQD" } }
   },
   textoSemMeta: "Sem meta fixa: o aviso dispara quando o agora piora mais de 15% contra o oficial.",
   notaIqd: "Só existe o número oficial: ainda não há fonte interna de qualidade de dados.",
+
+  // Sem dados (CONTRATOS.md, seção "Sem dados"). Falta de dado nunca aparece como verde.
+  semDados: {
+    rotulo: "Sem dados",
+    pedido: "Importe {fonte}",                       // {fonte} = nome da importação que falta
+    pedidoTopo: "Importe os dados de Conformidade",  // motivo do sinal cinza do topo
+    tituloFicha: "Itens não conformes e prévia",
+    textoFicha: "Aparecem depois da primeira importação de Conformidade.",
+    semPrevia: "Sem prévia para o mês corrente.",
+    fonteRanking: "IQD",
+    dominiosVazio: { titulo: "Nenhum domínio ainda.", pedido: "Importe Dynatrace ou Resiliência" },
+    valorAusente: "—",                               // valor de domínio com o lado nulo
+    importacaoNunca: "Nunca importado",
+    coletaNunca: ["fonte nunca importada", "fontes nunca importadas"],
+    avisoDesatualizado: "Dados de {data}",           // {data} = dadosDe em dd/mm/aaaa
+    avisoSemData: "Dados desatualizados"
+  },
 
   // Importações: nome, origem e validade em dias (Dynatrace 2, QuickSight 35)
   importacoes: {
@@ -691,9 +789,13 @@ const REGRAS_DE_COR = {
     iqd:             { melhorQuando: "maior", tolerancia: 0.05 }
   },
 
-  // Importação: em dia → verde; passou da validade → amarelo.
+  // Importação: em dia → verde; passou da validade → amarelo; nunca importada → cinza.
   importacaoEmDia: "verde",
-  importacaoVencida: "amarelo"
+  importacaoVencida: "amarelo",
+  importacaoNunca: "cinza",
+
+  // Bloco com desatualizado: true mantém a própria cor e ganha o aviso nesta cor.
+  desatualizado: "amarelo"
 };
 
 /* =====================================================================
@@ -757,6 +859,25 @@ function selo(divergencia) {
   return s ? `<span class="selo ${s.classe}">${esc(s.rotulo)}</span>` : "";
 }
 
+// "2026-10-27" ou ISO com hora → "27/10/2026" (no fuso da tela)
+const dataBr = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? diaBr(s)
+  : new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: CONFIG_TELA.fuso }).format(new Date(s));
+
+// Aviso "Dados de dd/mm/aaaa" para bloco com desatualizado: true. A API decide; a tela só mostra.
+function aviso(bloco) {
+  if (!bloco || !bloco.desatualizado) return "";
+  const sd = CONFIG_TELA.semDados;
+  const txt = bloco.dadosDe ? sd.avisoDesatualizado.replace("{data}", dataBr(bloco.dadosDe)) : sd.avisoSemData;
+  return `<p class="aviso ${REGRAS_DE_COR.desatualizado}">${esc(txt)}</p>`;
+}
+
+// Estado vazio: "Sem dados" + "Importe <fonte>"
+function semDado(fontes, grande, titulo = CONFIG_TELA.semDados.rotulo) {
+  const lista = (fontes || []).filter(Boolean);
+  const pedido = lista.length ? CONFIG_TELA.semDados.pedido.replace("{fonte}", juntar(lista)) : "";
+  return `<div class="semdado${grande ? " grande" : ""}"><p class="sd-t">${esc(titulo)}</p>${pedido ? `<p class="sd-p">${esc(pedido)}</p>` : ""}</div>`;
+}
+
 // Variação contra o anterior: "▲ 0,36 p.p. melhor"
 function variacao(chave, atual, anterior, contra) {
   if (anterior == null) return "";
@@ -784,22 +905,34 @@ function regua(chave, met) {
 
 /* ---------- topo: conformidade ---------- */
 function renderTopo(s) {
-  const c = s.conformidade, cls = classeSinal(c.sinal);
+  const sd = CONFIG_TELA.semDados;
+  // Sem bloco ou "nunca_importado": cinza, nunca verde.
+  const c = s.conformidade || { sinal: "cinza", semDados: "nunca_importado" };
+  const nunca = c.semDados === "nunca_importado" || !c.mesApurado;
+  const cls = nunca ? "cinza" : classeSinal(c.sinal);
   $("sinal").className = "sinal " + cls;
   $("sinal-rotulo").textContent = CONFIG_TELA.rotulosConformidade[cls];
-  const nc = c.itensNaoConformes || [];
-  $("sinal-motivo").textContent = nc.length
-    ? `${cap(mesLongo(c.mesApurado))} fechou com ${plural(nc.length, "item não conforme", "itens não conformes")}.`
-    : `${cap(mesLongo(c.mesApurado))} fechou sem itens não conformes.`;
+  $("sinal-aviso").innerHTML = nunca ? "" : aviso(c);
 
-  const risco = (c.previa && c.previa.itensEmRisco) || [];
-  const lista = (itens, vazio) => itens.length ? `<ul>${itens.map(t => `<li>${t}</li>`).join("")}</ul>` : `<ul><li class="vazio">${esc(vazio)}</li></ul>`;
-  $("fichas").innerHTML =
-    `<div class="ficha ${cls}"><h3>Não conformes em ${esc(mesCurto(c.mesApurado))}</h3>${lista(nc.map(i => `<b>${esc(i.item)}</b> ${esc(i.nome)}`), "Nenhum")}</div>` +
-    `<div class="ficha amarelo"><h3>Em risco na prévia de ${esc(mesCurto(c.previa ? c.previa.mes : ""))}</h3>${lista(risco.map(cod => `<b>${esc(cod)}</b> ${esc(CONFIG_TELA.nomesDosItens[cod] || "")}`), "Nenhum")}</div>`;
+  if (nunca) {
+    $("sinal-motivo").textContent = sd.pedidoTopo;
+    $("fichas").innerHTML = `<div class="ficha cinza"><h3>${esc(sd.tituloFicha)}</h3><p class="vazio">${esc(sd.textoFicha)}</p></div>`;
+  } else {
+    const nc = c.itensNaoConformes || [];
+    $("sinal-motivo").textContent = nc.length
+      ? `${cap(mesLongo(c.mesApurado))} fechou com ${plural(nc.length, "item não conforme", "itens não conformes")}.`
+      : `${cap(mesLongo(c.mesApurado))} fechou sem itens não conformes.`;
+
+    const lista = (itens, vazio) => itens.length ? `<ul>${itens.map(t => `<li>${t}</li>`).join("")}</ul>` : `<ul><li class="vazio">${esc(vazio)}</li></ul>`;
+    const fichaPrevia = c.previa
+      ? `<div class="ficha amarelo"><h3>Em risco na prévia de ${esc(mesCurto(c.previa.mes))}</h3>${lista((c.previa.itensEmRisco || []).map(cod => `<b>${esc(cod)}</b> ${esc(CONFIG_TELA.nomesDosItens[cod] || "")}`), "Nenhum")}</div>`
+      : `<div class="ficha cinza"><h3>Prévia do mês</h3><p class="vazio">${esc(sd.semPrevia)}</p></div>`;
+    $("fichas").innerHTML =
+      `<div class="ficha ${cls}"><h3>Não conformes em ${esc(mesCurto(c.mesApurado))}</h3>${lista(nc.map(i => `<b>${esc(i.item)}</b> ${esc(i.nome)}`), "Nenhum")}</div>` + fichaPrevia;
+  }
 
   // Frase da diferença oficial × agora, montada a partir das divergências da API
-  const nomes = tipo => Object.keys(s.metricas).filter(k => s.metricas[k] && s.metricas[k].divergencia === tipo).map(k => CONFIG_TELA.metricas[k].titulo.toLowerCase());
+  const nomes = tipo => Object.keys(s.metricas || {}).filter(k => s.metricas[k] && s.metricas[k].divergencia === tipo).map(k => CONFIG_TELA.metricas[k].titulo.toLowerCase());
   const recup = nomes("recuperando"), antec = nomes("antecipada"), frases = [];
   if (recup.length) frases.push(`<span class="azul"><b>Recuperando</b></span> em ${esc(juntar(recup))}: o Dynatrace já voltou ao normal e o BACEN ainda mostra o período ruim.`);
   if (antec.length) frases.push(`<span class="amarelo"><b>Aviso antecipado</b></span> em ${esc(juntar(antec))}: o Dynatrace já está fora da meta e o BACEN ainda não pegou.`);
@@ -808,52 +941,79 @@ function renderTopo(s) {
   dif.innerHTML = frases.join("<br>");
   dif.hidden = !frases.length;
 
-  const vencidas = (s.importacoes || []).filter(i => importacaoVencida(i, s.coletadoEm)).length;
+  const imps = s.importacoes || [];
+  const vencidas = imps.filter(i => importacaoVencida(i, s.coletadoEm)).length;
+  const nuncas = imps.filter(i => i.ultimaEm == null).length;
   $("coleta").innerHTML = `Última coleta: ${esc(dataHora(s.coletadoEm))} (horário de Brasília)` +
-    (vencidas ? ` · <b>${esc(plural(vencidas, "importação vencida", "importações vencidas"))}</b>, veja o rodapé` : "");
+    (vencidas ? ` · <b>${esc(plural(vencidas, "importação vencida", "importações vencidas"))}</b>, veja o rodapé` : "") +
+    (nuncas ? ` · ${esc(plural(nuncas, ...sd.coletaNunca))}` : "");
 }
 
 /* ---------- três números ---------- */
-function renderComparativo(chave, met) {
-  const cfg = CONFIG_TELA.metricas[chave], of = met.oficial, ag = met.agora;
-  const apis = of.apisNaoConformes;
-  $("c-" + chave).innerHTML = `
-    <div class="comp-cab"><h3>${esc(cfg.titulo)}</h3>${selo(met.divergencia)}</div>
-    <div class="par">
-      <div>
+const metaTexto = (chave, met) => met.meta != null ? `Meta ≥ ${esc(valorFmt(chave, met.meta))}` : esc(CONFIG_TELA.textoSemMeta);
+
+function renderComparativo(chave, metApi) {
+  const cfg = CONFIG_TELA.metricas[chave], met = metApi || {}, of = met.oficial, ag = met.agora;
+  const el = $("c-" + chave);
+  // Os dois lados nulos (semDados): o cartão inteiro em estado vazio.
+  if (met.semDados || (!of && !ag)) {
+    el.innerHTML = `<div class="comp-cab"><h3>${esc(cfg.titulo)}</h3></div>
+      ${semDado([cfg.fontes.oficial, cfg.fontes.agora], true)}
+      <p class="meta">${metaTexto(chave, met)}</p>`;
+    return;
+  }
+  const ladoOficial = of ? `<div>
         <p class="fonte"><b>Oficial</b> · BACEN · ${esc(mesCurto(of.mes))}</p>
         <p class="valor num">${esc(fmt(of.valor, cfg.casas))}<small>${esc(cfg.sufixo.trim())}</small></p>
         ${variacao(chave, of.valor, of.anterior, "vs. safra anterior")}
-        ${apis != null ? `<p class="extra">${apis ? esc(plural(apis, "API não conforme", "APIs não conformes")) : "Nenhuma API não conforme"}</p>` : ""}
-      </div>
-      <div>
+        ${of.apisNaoConformes != null ? `<p class="extra">${of.apisNaoConformes ? esc(plural(of.apisNaoConformes, "API não conforme", "APIs não conformes")) : "Nenhuma API não conforme"}</p>` : ""}
+      </div>`
+    : `<div><p class="fonte"><b>Oficial</b> · BACEN</p>${semDado([cfg.fontes.oficial])}</div>`;
+  const ladoAgora = ag ? `<div>
         <p class="fonte"><b>Agora</b> · Dynatrace · ${esc(diaBr(ag.dia).slice(0, 5))}</p>
         <p class="valor num">${esc(fmt(ag.valor, cfg.casas))}<small>${esc(cfg.sufixo.trim())}</small></p>
         ${variacao(chave, ag.valor, ag.anterior, "vs. dia anterior")}
-      </div>
-    </div>
-    ${regua(chave, met)}
-    <p class="meta">${met.meta != null ? `Meta ≥ ${esc(valorFmt(chave, met.meta))}` : esc(CONFIG_TELA.textoSemMeta)}</p>`;
+      </div>`
+    : `<div><p class="fonte"><b>Agora</b> · Dynatrace</p>${semDado([cfg.fontes.agora])}</div>`;
+  const doisLados = !!(of && ag);  // selo e régua só com os dois lados
+  el.innerHTML = `
+    <div class="comp-cab"><h3>${esc(cfg.titulo)}</h3>${doisLados ? selo(met.divergencia) : ""}</div>
+    ${aviso(met)}
+    <div class="par">${ladoOficial}${ladoAgora}</div>
+    ${doisLados ? regua(chave, met) : ""}
+    <p class="meta">${metaTexto(chave, met)}</p>`;
 }
 
-function renderIqd(met) {
-  const cfg = CONFIG_TELA.metricas.iqd, of = met.oficial;
+function renderIqd(metApi) {
+  const cfg = CONFIG_TELA.metricas.iqd, met = metApi || {}, of = met.oficial;
+  const titulo = `<h3>${esc(cfg.titulo)} · qualidade de dados</h3>`;
+  const meta = `<p class="meta">${met.meta != null ? `Meta ≥ ${esc(valorFmt("iqd", met.meta))}` : ""}</p>`;
+  if (met.semDados || !of) {
+    $("c-iqd").innerHTML = `<div class="comp-cab">${titulo}</div>${semDado([cfg.fontes.oficial], true)}${meta}`;
+    return;
+  }
   // IQD só tem oficial (agora: null): um valor só, sem lado vazio.
   $("c-iqd").innerHTML = `
-    <div class="comp-cab"><h3>${esc(cfg.titulo)} · qualidade de dados</h3>${selo(met.divergencia)}</div>
+    <div class="comp-cab">${titulo}${selo(met.divergencia)}</div>
+    ${aviso(met)}
     <div>
       <p class="fonte"><b>Oficial</b> · BACEN · ${esc(mesCurto(of.mes))}</p>
       <p class="valor num">${esc(fmt(of.valor, cfg.casas))}<small>%</small></p>
       ${variacao("iqd", of.valor, of.anterior, "vs. mês anterior")}
     </div>
     <p class="nota">${esc(CONFIG_TELA.notaIqd)}</p>
-    <p class="meta">${met.meta != null ? `Meta ≥ ${esc(valorFmt("iqd", met.meta))}` : ""}</p>`;
+    ${meta}`;
 }
 
 function renderRanking(r) {
+  if (!r) {
+    $("c-ranking").innerHTML = `<h3>Posição no ecossistema</h3>${semDado([CONFIG_TELA.semDados.fonteRanking], true)}`;
+    return;
+  }
   const pct = r.total > 1 ? (r.posicao - 1) / (r.total - 1) * 100 : 0;
   $("c-ranking").innerHTML = `
     <h3>Posição no ecossistema</h3>
+    ${aviso(r)}
     <p class="posicao num">${esc(r.posicao)}º <span>de ${esc(r.total)}</span></p>
     <div><div class="trilha"><i style="left:${pct}%"></i></div><div class="extremos"><span>1º</span><span>${esc(r.total)}º</span></div></div>
     <p class="fonte">${esc(r.criterio)} · ${esc(mesCurto(r.mes))} · mediana do ecossistema <b>${esc(fmt(r.mediana, 1))}%</b></p>`;
@@ -861,13 +1021,15 @@ function renderRanking(r) {
 
 /* ---------- domínios ---------- */
 function blocoMetricas(met) {
+  const valor = (chave, v, rotulo) => v == null
+    ? `<span><b class="ausente">${esc(CONFIG_TELA.semDados.valorAusente)}</b>${rotulo}</span>`
+    : `<span><b>${esc(valorFmt(chave, v))}</b>${rotulo}</span>`;
   return ["disponibilidade", "latenciaP95", "iqf"].map(chave => {
-    const x = met[chave];
-    if (!x) return "";
+    const cfg = CONFIG_TELA.metricas[chave], x = met[chave] || {};
     return `<div class="m">
-      <p class="m-t">${esc(CONFIG_TELA.metricas[chave].titulo)}</p>
-      <p class="m-v"><span><b>${esc(valorFmt(chave, x.oficial))}</b>oficial</span>${x.agora != null ? `<span><b>${esc(valorFmt(chave, x.agora))}</b>agora</span>` : ""}</p>
-      ${selo(x.divergencia)}
+      <p class="m-t">${esc(cfg.titulo)}</p>
+      <p class="m-v">${valor(chave, x.oficial, "oficial")}${cfg.fontes.agora ? valor(chave, x.agora, "agora") : ""}</p>
+      ${x.oficial != null && x.agora != null ? selo(x.divergencia) : ""}
     </div>`;
   }).join("");
 }
@@ -881,10 +1043,16 @@ function linha(item) {
 
 function renderDominios(resposta, abertos) {
   const lista = (resposta && resposta.dominios) || [];
-  const conta = { vermelho: 0, amarelo: 0, verde: 0 };
-  lista.forEach(d => { if (conta[d.sinal] != null) conta[d.sinal]++; });
-  $("contagem").innerHTML = ["vermelho", "amarelo", "verde"].filter(k => conta[k])
+  const conta = { vermelho: 0, amarelo: 0, verde: 0, cinza: 0 };
+  lista.forEach(d => { conta[classeSinal(d.sinal)]++; });
+  $("contagem").innerHTML = ["vermelho", "amarelo", "verde", "cinza"].filter(k => conta[k])
     .map(k => `<span class="pilula ${k}">${esc(plural(conta[k], ...CONFIG_TELA.rotulosContagem[k]))}</span>`).join("");
+
+  if (!lista.length) {
+    const v = CONFIG_TELA.semDados.dominiosVazio;
+    $("dominios").innerHTML = `<div class="cartao semdado grande"><p class="sd-t">${esc(v.titulo)}</p><p class="sd-p">${esc(v.pedido)}</p></div>`;
+    return;
+  }
 
   // A ordem vem pronta da API (vermelho, amarelo, pior disponibilidade).
   $("dominios").innerHTML = lista.map(d => {
@@ -906,12 +1074,14 @@ function renderDominios(resposta, abertos) {
 function diasDesde(iso, referencia) { return (new Date(referencia) - new Date(iso)) / 86400000; }
 function importacaoVencida(i, referencia) {
   const cfg = CONFIG_TELA.importacoes[i.fonte];
-  return !!cfg && diasDesde(i.ultimaEm, referencia) > cfg.validadeDias;
+  return !!cfg && i.ultimaEm != null && diasDesde(i.ultimaEm, referencia) > cfg.validadeDias;
 }
 
 function renderImportacoes(s) {
   $("imports").innerHTML = (s.importacoes || []).map(i => {
     const cfg = CONFIG_TELA.importacoes[i.fonte] || { rotulo: i.fonte, validadeDias: null };
+    // Nunca importada: cinza, não "vencida".
+    if (i.ultimaEm == null) return `<li><b>${esc(cfg.rotulo)}</b><span class="pilula ${REGRAS_DE_COR.importacaoNunca}">${esc(CONFIG_TELA.semDados.importacaoNunca)}</span></li>`;
     const dias = Math.floor(diasDesde(i.ultimaEm, s.coletadoEm));
     const vencida = importacaoVencida(i, s.coletadoEm);
     const estado = cfg.validadeDias == null ? ""
@@ -925,9 +1095,10 @@ function renderImportacoes(s) {
 function render({ saude, dominios }) {
   const abertos = new Set([...document.querySelectorAll("details[open]")].map(d => d.dataset.id));
   renderTopo(saude);
-  renderComparativo("disponibilidade", saude.metricas.disponibilidade);
-  renderComparativo("latenciaP95", saude.metricas.latenciaP95);
-  renderIqd(saude.metricas.iqd);
+  const met = saude.metricas || {};
+  renderComparativo("disponibilidade", met.disponibilidade);
+  renderComparativo("latenciaP95", met.latenciaP95);
+  renderIqd(met.iqd);
   renderRanking(saude.ranking);
   renderDominios(dominios, abertos);
   renderImportacoes(saude);
