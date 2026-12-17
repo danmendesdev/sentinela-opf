@@ -173,6 +173,6 @@ Resposta:
 ## Pontos a confirmar com o export real
 
 1. Se a Resiliência já vem filtrada pela instituição do Dream Bank ou traz o ecossistema inteiro.
-2. Se o Dynatrace consegue exportar o p95 por serviço, além do p95 por rota.
+2. O p95 aparece na aba Tempo de Resposta do [BSC] Resiliência de APIs. A V1 só lia os dias fora do SLA, não o valor. Falta o nome da coluna do p95 no export. Se ela vier por API, o p95 da tela e da visão por domínio sai daí, que é o número que o BACEN vê, e o Dynatrace fica como visão diária.
 3. Os nomes reais das colunas do export do Dynatrace (o contrato acima usa os canônicos).
 4. Taxa de erro: o Dynatrace traz `requisicoes` e `erros`, então ela é calculável. Dá pra voltar a ser um dos números da tela, se fizer mais sentido que o IQD.
