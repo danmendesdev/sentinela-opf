@@ -7,9 +7,11 @@ Fluxo: dentro do Dream Bank, você exporta os CSVs, importa no web app (C#), o b
 | Fonte | De onde sai o CSV | O que alimenta na tela |
 |---|---|---|
 | Conformidade | QuickSight, Painel Consolidador Métricas Regulatórias, aba Visão Geral | Sinal do topo |
-| Dynatrace | Export de métricas por rota e dia | Disponibilidade e p95 |
-| Resiliência | QuickSight, [BSC] Resiliência de APIs | Prévia do 2.1 no mês corrente (reforça o sinal) |
+| Resiliência | QuickSight, [BSC] Resiliência de APIs | Disponibilidade e p95 **oficiais** (o que o BACEN vê) e a prévia do 2.1 |
+| Dynatrace | Export de métricas por rota e dia | Disponibilidade e p95 **de agora** (o que está acontecendo dentro do Dream Bank) |
 | IQD | QuickSight, Motor de Qualidade de Dados, aba IQD | Número do IQD e ranking |
+
+**A ideia central: oficial × agora.** O BACEN mostra a foto oficial, que chega atrasada. O Dynatrace mostra o agora. A tela põe os dois lado a lado, por número e por domínio, e o valor está na diferença: quando o agora já está fora da meta e o oficial ainda não pegou, é um **aviso antecipado**, para corrigir antes de virar não conformidade.
 
 ## Regras comuns de leitura (todas as fontes)
 
@@ -73,13 +75,15 @@ Três visuais, um por aba, exportados da safra corrente (o valor mais novo do co
 
 | Item | Aba | Colunas usadas |
 |---|---|---|
-| 2.1 I, tempo de resposta | Tempo de Resposta | `endpoint`, `apis não conformes`, `dias fora do sla - 100%`, `dias fora do sla - 120%` |
+| 2.1 I, tempo de resposta | Tempo de Resposta | `endpoint`, `apis não conformes`, `dias fora do sla - 100%`, `dias fora do sla - 120%`, e o p95 (campo canônico `p95_ms`) |
 | 2.1 II, disponibilidade | Disponibilidade | `endpoint`, `apis não conformes`, `dias fora do sla - diária`, `dias fora do sla - longa`, `disponiblidade` (o painel escreve assim) ou `disponibilidade` |
 | 2.1 III, sobrecarga | Sobrecarga | `sobrecarga`, `dias fora do sla - 0,5%`, `dias fora do sla - 5%`, `status` |
 
+O p95 entra no campo canônico `p95_ms`, em milissegundos. A importação aceita qualquer uma destas colunas, sem diferença de caixa: `p95_ms`, `p95 (ms)`, `p95`, `tempo de resposta p95`, `percentil 95`, `tempo de resposta (p95)`. Se o export usar outro nome, basta incluir no mapa de colunas da fonte, sem mudar código. Valor em segundos (menor que 30) é convertido para milissegundos.
+
 Também: `dados publicados em:` (data da publicação). Limiares, se o CSV não trouxer: disponibilidade diária 95% e longa 99,5%.
 
-Grava em `resiliencia_api_mes`: `mes`, `item`, `endpoint`, `nao_conforme` (bool, `apis não conformes > 0`), `dias_fora`, `disponibilidade` (só no 2.1 II), `publicado_em`.
+Grava em `resiliencia_api_mes`: `mes`, `item`, `endpoint`, `nao_conforme` (bool, `apis não conformes > 0`), `dias_fora`, `disponibilidade` (só no 2.1 II), `p95_ms` (só no 2.1 I), `publicado_em`.
 
 ## 4. IQD (Motor de Qualidade de Dados)
 
@@ -111,9 +115,24 @@ Derivados por mês:
     "previa": { "mes": "2026-12", "itensEmRisco": ["2.1 II"] }
   },
   "metricas": {
-    "disponibilidade": { "atual": 99.62, "anterior": 99.41, "meta": 99.5 },
-    "latenciaP95":     { "atual": 640,   "anterior": 710,   "meta": null },
-    "iqd":             { "atual": 96.8,  "anterior": 95.9,  "meta": 95 }
+    "disponibilidade": {
+      "meta": 99.5,
+      "oficial": { "valor": 99.71, "anterior": 99.41, "mes": "2026-12", "apisNaoConformes": 0 },
+      "agora":   { "valor": 99.32, "anterior": 99.58, "dia": "2026-12-16" },
+      "divergencia": "antecipada"
+    },
+    "latenciaP95": {
+      "meta": null,
+      "oficial": { "valor": 640, "anterior": 710, "mes": "2026-12", "apisNaoConformes": 1 },
+      "agora":   { "valor": 690, "anterior": 655, "dia": "2026-12-16" },
+      "divergencia": "nenhuma"
+    },
+    "iqd": {
+      "meta": 95,
+      "oficial": { "valor": 96.8, "anterior": 95.9, "mes": "2026-11" },
+      "agora": null,
+      "divergencia": null
+    }
   },
   "ranking": { "criterio": "IQD", "mes": "2026-11", "posicao": 7, "total": 42, "mediana": 94.1 },
   "importacoes": [{ "fonte": "dynatrace", "ultimaEm": "2026-12-17T07:40:00-03:00", "periodo": "2026-12-16" }]
@@ -121,10 +140,11 @@ Derivados por mês:
 ```
 
 Regras:
-- **Sinal:** vermelho se algum item está `NC` no último mês apurado. Amarelo se está tudo `C`, mas a Resiliência tem API não conforme no mês corrente ou a disponibilidade do Dynatrace está abaixo da meta. Verde no resto.
-- **Disponibilidade:** do último dia do Dynatrace, ponderada por requisições entre as rotas. O `anterior` é o dia anterior.
-- **p95:** média dos p95 das rotas ponderada por requisições. É uma aproximação: p95 não se soma. Se o Dynatrace exportar o p95 do serviço inteiro, use esse.
-- **IQD:** o do último mês importado da instituição do Dream Bank. O `anterior` é o mês anterior.
+- **Sinal:** vermelho se algum item está `NC` no último mês apurado. Amarelo se está tudo `C`, mas a Resiliência tem API não conforme no mês corrente ou alguma métrica está com divergência `antecipada`. Verde no resto.
+- **Oficial:** sai da Resiliência, safra corrente. Disponibilidade é a média das APIs da aba Disponibilidade; p95 é a média do `p95_ms` das APIs da aba Tempo de Resposta. O painel não traz requisições, então a média é simples. `apisNaoConformes` conta as APIs com `apis não conformes > 0`. O `anterior` é a safra fechada.
+- **Agora:** sai do último dia do Dynatrace, ponderado por requisições entre as rotas. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
+- **Divergência:** `antecipada` quando o agora está fora da meta e o oficial está dentro (o aviso antecipado); `recuperando` quando o oficial está fora e o agora já voltou pra dentro; `nenhuma` quando os dois concordam. Sem meta, compara a variação: o agora piorando mais de 15% contra o oficial também é `antecipada`.
+- **IQD:** só existe oficial, o do último mês importado. Não há fonte interna de qualidade de dado nesta fase, então `agora` e `divergencia` vêm nulos.
 - **Importações:** a última de cada fonte. A tela avisa quando a importação passa da validade (Dynatrace 2 dias, QuickSight 35 dias).
 
 ## Visão por domínio: `GET /api/saude/dominios`
@@ -135,7 +155,8 @@ Responde: o Dream Bank está não conforme, mas **quais domínios puxam isso pra
 
 | Número | Por domínio sai de | Observação |
 |---|---|---|
-| Disponibilidade e p95 | Dynatrace, rota → família | Igual ao geral, só que agrupado |
+| Disponibilidade e p95 oficiais | Resiliência, endpoint → família | A mesma conta do geral, agrupada por domínio |
+| Disponibilidade e p95 de agora | Dynatrace, rota → família | A mesma conta do geral, agrupada por domínio |
 | Qualidade | **IQF** por família, da aba IQD do Motor de Qualidade de Dados | O IQD é da instituição inteira; o índice por família é o IQF (meta 95%) |
 | Conformidade | Resiliência por endpoint (2.1) e IQF abaixo da meta (2.5) | O BACEN dá a conformidade da instituição, não do domínio. Por domínio, a tela mostra **quais APIs do domínio estão causando** o não conforme |
 
@@ -146,18 +167,25 @@ Fonte extra: o visual de IQF (`iqf_familia_mes`), com as colunas `instituição 
   "dominios": [
     {
       "id": "investimentos", "nome": "Investimentos", "sinal": "vermelho",
-      "metricas": { "disponibilidade": 99.1, "latenciaP95": 910, "iqf": 93.4 },
+      "metricas": {
+        "disponibilidade": { "oficial": 99.6, "agora": 99.1, "divergencia": "antecipada" },
+        "latenciaP95":     { "oficial": 840,  "agora": 910,  "divergencia": "nenhuma" },
+        "iqf":             { "oficial": 93.4, "agora": null, "divergencia": null }
+      },
       "naoConformidades": [{ "item": "2.1 II", "api": "variable-incomes", "produto": "Renda variável" }],
       "produtos": [
         { "id": "renda_variavel", "nome": "Renda variável", "sinal": "vermelho",
-          "metricas": { "disponibilidade": 98.7, "latenciaP95": 1200, "iqf": 91.0 } }
+          "metricas": {
+            "disponibilidade": { "oficial": 99.2, "agora": 98.7, "divergencia": "antecipada" },
+            "latenciaP95":     { "oficial": 1100, "agora": 1200, "divergencia": "nenhuma" },
+            "iqf":             { "oficial": 91.0, "agora": null, "divergencia": null } } }
       ]
     }
   ]
 }
 ```
 
-A ordem é do domínio que mais pesa pro que menos pesa: primeiro o vermelho, depois o amarelo, e por último a pior disponibilidade. Quando o mapa de donos existir, cada produto ganha o dono, e essa lista vira a pauta de correção de cada time.
+A divergência segue a mesma regra do geral, domínio a domínio. A ordem é do domínio que mais pesa pro que menos pesa: primeiro o vermelho, depois o amarelo (o aviso antecipado entra aqui), e por último a pior disponibilidade. Quando o mapa de donos existir, cada produto ganha o dono, e essa lista vira a pauta de correção de cada time.
 
 ## Importação: `POST /api/importacoes/{fonte}`
 
@@ -173,6 +201,6 @@ Resposta:
 ## Pontos a confirmar com o export real
 
 1. Se a Resiliência já vem filtrada pela instituição do Dream Bank ou traz o ecossistema inteiro.
-2. O p95 aparece na aba Tempo de Resposta do [BSC] Resiliência de APIs. A V1 só lia os dias fora do SLA, não o valor. Falta o nome da coluna do p95 no export. Se ela vier por API, o p95 da tela e da visão por domínio sai daí, que é o número que o BACEN vê, e o Dynatrace fica como visão diária.
+2. O p95 oficial vem da aba Tempo de Resposta do [BSC] Resiliência de APIs, no campo `p95_ms` (seção 3). A V1 não lia esse valor, então a lista de nomes aceitos é uma aposta: se o primeiro export vier com outro nome, inclua no mapa de colunas.
 3. Os nomes reais das colunas do export do Dynatrace (o contrato acima usa os canônicos).
 4. Taxa de erro: o Dynatrace traz `requisicoes` e `erros`, então ela é calculável. Dá pra voltar a ser um dos números da tela, se fizer mais sentido que o IQD.
