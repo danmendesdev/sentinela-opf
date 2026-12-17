@@ -61,11 +61,13 @@ Arquivo `metricas_*.csv` (`metrica_rota_dia`):
 | metodo | texto | não | |
 | servico | texto | não | |
 | requisicoes | inteiro | sim | |
-| erros | inteiro | não | ausente = 0 |
-| disponibilidade | % | não | ausente = `100 × (1 − erros ÷ requisicoes)` |
+| erros | inteiro | não | ausente = **desconhecido** (nulo), nunca 0 |
+| disponibilidade | % | não | ausente: calcula `100 × (1 − erros ÷ requisicoes)` **só se `erros` vier**. Sem os dois, fica nula |
 | latencia_p95_ms | número | não | |
 
 Chave: `dia + rota + metodo`.
+
+**Erro ausente não é erro zero.** Se a linha não traz `erros` nem `disponibilidade`, a disponibilidade dela fica nula, e não 100%. A linha continua valendo para requisições e p95. A importação aceita a linha, mas devolve um aviso com quantas linhas ficaram sem disponibilidade (ex.: `"412 linhas sem erros nem disponibilidade"`).
 
 Arquivo `problemas_*.csv` (`problema_dynatrace`), opcional nesta fase: `problema` (id), `titulo`, `status`, `severidade`, `inicio`, `fim`, `rota`, `servico`. Aberto quando o status é `open`, `aberto`, `active` ou `ativo`.
 
@@ -148,7 +150,7 @@ Regras:
   
   O Dynatrace nunca muda o sinal sozinho: sem Conformidade, ele não tira o sinal do cinza.
 - **Oficial:** sai da Resiliência, safra corrente. Disponibilidade é a média das APIs da aba Disponibilidade; p95 é a média do `p95_ms` das APIs da aba Tempo de Resposta. O painel não traz requisições, então a média é simples. `apisNaoConformes` conta as APIs com `apis não conformes > 0`. O `anterior` é a safra fechada.
-- **Agora:** sai do último dia do Dynatrace, ponderado por requisições entre as rotas. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
+- **Agora:** sai do último dia do Dynatrace, ponderado por requisições entre as rotas. Rota com disponibilidade nula fica fora da média; se nenhuma rota do dia tem disponibilidade, o `agora` da disponibilidade vem `null` (ver "Sem dados"), nunca 100%. p95 ponderado é aproximação, porque p95 não se soma; se o Dynatrace exportar o p95 do serviço inteiro, use esse. O `anterior` é o dia anterior.
 - **Divergência:** `antecipada` quando o agora está fora da meta e o oficial está dentro (o aviso antecipado); `recuperando` quando o oficial está fora e o agora já voltou pra dentro; `nenhuma` quando os dois concordam. Sem meta, compara a variação: o agora piorando mais de 15% contra o oficial também é `antecipada`.
 - **IQD:** só existe oficial, o do último mês importado. Não há fonte interna de qualidade de dado nesta fase, então `agora` e `divergencia` vêm nulos.
 - **Importações:** a última de cada fonte. A tela avisa quando a importação passa da validade (Dynatrace 2 dias, QuickSight 35 dias).
