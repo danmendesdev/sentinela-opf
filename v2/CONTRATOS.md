@@ -109,7 +109,7 @@ Derivados por mês:
 {
   "coletadoEm": "2026-12-17T08:00:00-03:00",
   "conformidade": {
-    "sinal": "verde | amarelo | vermelho",
+    "sinal": "verde | amarelo | vermelho | cinza",
     "mesApurado": "2026-11",
     "itensNaoConformes": [{ "item": "2.1 II", "nome": "Disponibilidade" }],
     "previa": { "mes": "2026-12", "itensEmRisco": ["2.1 II"] }
@@ -146,6 +146,46 @@ Regras:
 - **Divergência:** `antecipada` quando o agora está fora da meta e o oficial está dentro (o aviso antecipado); `recuperando` quando o oficial está fora e o agora já voltou pra dentro; `nenhuma` quando os dois concordam. Sem meta, compara a variação: o agora piorando mais de 15% contra o oficial também é `antecipada`.
 - **IQD:** só existe oficial, o do último mês importado. Não há fonte interna de qualidade de dado nesta fase, então `agora` e `divergencia` vêm nulos.
 - **Importações:** a última de cada fonte. A tela avisa quando a importação passa da validade (Dynatrace 2 dias, QuickSight 35 dias).
+
+## Sem dados
+
+Regra de ouro: **falta de dado nunca aparece como verde.** Dado ausente parecendo saúde é o pior erro que a tela pode cometer.
+
+Há dois casos, e a API diz qual é:
+
+| Caso | Quando | O que a API devolve | O que a tela mostra |
+|---|---|---|---|
+| Nunca importado | A fonte nunca teve importação | O campo que depende dela vem `null`, e a importação vem com `ultimaEm: null` | Cinza, "Sem dados", e o pedido "Importe os dados de <fonte>" |
+| Desatualizado | Teve importação, mas passou da validade | O último valor, com `desatualizado: true` e `dadosDe` (data da importação) | A última cor, com o aviso "Dados de <data>" |
+
+Regras por parte da tela:
+- **Sinal da conformidade:** `cinza` quando a fonte Conformidade nunca foi importada. Nesse caso vem `"semDados": "nunca_importado"` e `mesApurado`, `itensNaoConformes` e `previa` vêm `null`. Se a Conformidade existe, mas a Resiliência ou o Dynatrace não, o sinal segue a regra normal, só que sem a parte do amarelo que depende da fonte que falta.
+- **Métricas:** `oficial` ou `agora` vêm `null` quando a fonte nunca foi importada. Com qualquer lado nulo, `divergencia` vem `null`, porque não há com o que comparar. Com os dois lados nulos, a métrica inteira vem com `"semDados": "nunca_importado"`.
+- **Ranking:** vem `null` sem IQD importado.
+- **Domínios:** um domínio sem nenhum dado vem com `sinal: "cinza"`. Um domínio com só um dos lados segue a regra das métricas. Se nenhuma fonte foi importada, a lista vem vazia.
+- **Importações:** a lista traz sempre as quatro fontes, até as que nunca foram importadas (`ultimaEm: null`, `periodo: null`).
+- **Desatualizado:** cada bloco (`conformidade`, cada métrica e `ranking`) pode trazer `desatualizado: true` e `dadosDe`. A API calcula a validade, e a tela só mostra o aviso.
+
+Exemplo, primeiro uso, com só o Dynatrace importado:
+
+```json
+{
+  "coletadoEm": "2026-12-17T10:00:00-03:00",
+  "conformidade": { "sinal": "cinza", "semDados": "nunca_importado", "mesApurado": null, "itensNaoConformes": null, "previa": null },
+  "metricas": {
+    "disponibilidade": { "meta": 99.5, "oficial": null, "agora": { "valor": 99.81, "anterior": 99.74, "dia": "2026-12-16" }, "divergencia": null },
+    "latenciaP95":     { "meta": null, "oficial": null, "agora": { "valor": 720, "anterior": 745, "dia": "2026-12-16" }, "divergencia": null },
+    "iqd":             { "meta": 95, "oficial": null, "agora": null, "divergencia": null, "semDados": "nunca_importado" }
+  },
+  "ranking": null,
+  "importacoes": [
+    { "fonte": "dynatrace",    "ultimaEm": "2026-12-17T07:40:00-03:00", "periodo": "2026-12-16" },
+    { "fonte": "resiliencia",  "ultimaEm": null, "periodo": null },
+    { "fonte": "conformidade", "ultimaEm": null, "periodo": null },
+    { "fonte": "iqd",          "ultimaEm": null, "periodo": null }
+  ]
+}
+```
 
 ## Visão por domínio: `GET /api/saude/dominios`
 
