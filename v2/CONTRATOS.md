@@ -20,7 +20,7 @@ Fluxo: dentro do Dream Bank, você exporta os CSVs, importa no web app (C#), o b
 - Cada fonte tem um **mapa de colunas** na configuração: campo canônico → nome da coluna no export. Sem mapa, vale o nome canônico. Mudou o export, muda só o mapa.
 - Número aceita `99.5`, `99,5`, `1.234,5` e `%` no fim.
 - Data aceita `aaaa-mm-dd[ hh:mm[:ss]]` e `dd/mm/aaaa[ hh:mm[:ss]]`. Mês é gravado como `aaaa-mm`.
-- Frações do QuickSight (0 a 1) viram percentual (0 a 100). Valor fora de 0 a 1 rejeita o arquivo: o formato do painel mudou.
+- Frações do QuickSight (0 a 1) viram percentual (0 a 100). Vale para IQD, IQF e disponibilidade. Valor entre 1 e 1,01 é sobra de arredondamento do export: é aceito e limitado a 100%. Valor acima de 1,01 ou negativo recusa o arquivo, porque o painel provavelmente mudou de escala (ex.: `95` em vez de `0,95`).
 - Reimportar um período **substitui** as linhas daquele período. Períodos fora do arquivo ficam, para o histórico não sumir.
 - Linha que não se entende é contada e rejeitada, sem derrubar a importação. A importação devolve lidas, gravadas e rejeitadas (com as 5 primeiras razões).
 - **Ausência nunca vira valor bom.** Campo vazio que decide saúde (erros, situação, não conformidade, disponibilidade, p95) fica **desconhecido**, nunca 0, `C` ou 100%. Desconhecido fica fora das médias e não conta como conforme.
