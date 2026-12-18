@@ -1,0 +1,13 @@
+{
+  "stryker-config": {
+    "project": "OpenFinance.Gateway.csproj",
+    "reporters": ["json", "html", "cleartext"],
+    "concurrency": 2,
+    "thresholds": { "high": 90, "low": 80, "break": 80 },
+    "mutate": [
+      "!**/Program.cs",
+      "!**/Storage/ClickHouseInteractionStore.cs"
+    ],
+    "ignore-methods": ["*Log*"]
+  }
+}

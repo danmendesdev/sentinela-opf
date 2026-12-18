@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "mutate": [
+      "**/Contrato/**/*.cs",
+      "**/Produto/Mapping/**/*.cs",
+      "**/Massa/**/*.cs"
+    ],
+    "reporters": ["json", "html", "cleartext"],
+    "thresholds": { "high": 90, "low": 80, "break": 80 },
+    "concurrency": 2
+  }
+}

@@ -45,6 +45,7 @@ A entrevista pode acontecer numa conversa do claude.ai, sem acesso à máquina d
 - Guias de construção escritos em 01/12/2026 (`guides/`). Os coletores públicos do v1 foram conferidos nesse dia contra as fontes reais (`guides/02-public-sources.md`, seção 2). As divergências entre o v1 e os contratos estão no fim dos guias e se resolvem nos PBIs.
 - Em 03/12/2026, a pedido do dono, o código do QuickSight do v1 entrou em `src/quicksight/` e passou a rodar sozinho (linha de comando e testes), e o repositório ficou público por algumas horas; voltou a privado no mesmo dia.
 - Em 04/12/2026, a pedido do dono, o código do v1 inteiro entrou em `v1/` (só os arquivos versionados, sem `data/` nem o histórico do Git) e substituiu o `src/quicksight/`. Motivo: construir o sistema novo só pelas especificações, dentro do Dream Bank, não estava dando certo; o v1 vai rodar lá e coletar os dados de lá. A suíte do v1 passou na pasta nova (610 testes).
+- Em 18/12/2026, a pedido do dono, entraram duas pastas da plataforma Open Finance, separadas do Sentinela: `template-produto/` (template .NET 10 da API do produto, com Contas como família de exemplo; 286 testes) e `gateway-plataforma/` (gateway da plataforma, .NET 10 com YARP; 329 testes). As duas seguem o mesmo `docs/CONTRATO-GATEWAY.md`. O guia visual do template está em `template-produto/docs/guia.html`.
 - **Próximo: a entrevista dos itens 2 a 10 de "Para validar", na ordem.**
 - Os cerca de 140 itens de "Para validar" dentro dos contratos só são resolvidos quando cada contrato virar PBI.
 

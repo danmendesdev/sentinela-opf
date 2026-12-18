@@ -1,0 +1,490 @@
+{
+  "family": "accounts",
+  "source": {
+    "description": "Gerado pela Plataforma Open Finance a partir do motor de conformidade oficial. Não edite à mão: peça o arquivo novo à plataforma.",
+    "repository": "https://gitlab.com/raidiam-conformance/open-finance/certification",
+    "commit": "ec3c302590b811c4a37e3f914524cf8576f4191b",
+    "commitDate": "2026-12-14T21:57:01+00:00",
+    "readAt": "2026-12-18",
+    "currentTestPlan": "accounts_test-plan_v2-5-1"
+  },
+  "categories": {
+    "produto": "testa o data, a paginação ou os erros de negócio que a API do produto devolve",
+    "gateway": "testa envelope, links, meta, cabeçalhos (x-v, x-fapi-interaction-id) ou a validação de paginação feita pelo gateway",
+    "seguranca": "testa token, consentimento, revogação ou permissões; sai da validação do produto"
+  },
+  "selection": "Cenários de categoria 'produto', mais os 'mixed' de outra categoria que dependem de massa do produto (needsData preenchido).",
+  "scenarios": [
+    {
+      "module": "accounts_api_alphanumeric_cnpj_test-module_v2-5-1",
+      "description": "CNPJ alfanumérico: em transações ou transações recentes de alguma conta, pelo menos uma contraparte (partieCnpjCpf) tem que ter CNPJ alfanumérico.",
+      "expected": [
+        "200 e corpo conforme o OpenAPI em todas as chamadas",
+        "pelo menos uma transação, em qualquer conta, com partieCnpjCpf alfanumérico"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta que tenha ao menos 1 transação cuja contraparte (partieCnpjCpf) seja um CNPJ alfanumérico válido.",
+      "testPlans": [
+        "customer-data_alphanumeric-cnpj_test-plan"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/transactions (para cada conta)",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-6&toBookingDate=D (para cada conta)"
+      ],
+      "note": "Está no plano customer-data_alphanumeric-cnpj_test-plan, não no plano de Contas. O dado é do produto; o registro dinâmico de cliente (DCR) é da camada de segurança."
+    },
+    {
+      "module": "accounts_api_bookingdate_test-module_v2-4",
+      "description": "Filtro fromBookingDate/toBookingDate em transações: últimos 180 dias, de 360 a 180 dias atrás, e um dia exato tirado de uma transação devolvida.",
+      "expected": [
+        "200 em todas as chamadas, corpo conforme o OpenAPI",
+        "cada consulta com filtro devolve pelo menos 1 transação; lista vazia reprova ('No transactions returned')",
+        "uma transação sorteada da resposta tem transactionDateTime dentro do intervalo pedido",
+        "toda transação que apareceu na consulta de 360 dias e cai no intervalo filtrado tem que aparecer, idêntica, na consulta filtrada",
+        "a consulta de um único dia devolve as transações daquele dia"
+      ],
+      "category": "produto",
+      "mixed": false,
+      "needsData": "Primeira conta da lista com pelo menos 1 transação nos últimos 180 dias e pelo menos 1 entre 180 e 360 dias atrás. Datas relativas à data da rodada. Para a comparação entre consultas fechar, o total em 360 dias deve caber numa página (ou a ordenação deve ser estável) e o mesmo registro deve sair idêntico em chamadas diferentes.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-180&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D-180",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=<dia de uma transação>&toBookingDate=<mesmo dia>"
+      ],
+      "note": "Cenário de produto puro: só o filtro por data e a consistência do `data`. O nome original fala em 'max date of a payment', mas o teste é de transações de conta. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_bookingdate_test-module_v2-5-1",
+      "description": "Filtro fromBookingDate/toBookingDate em transações: últimos 180 dias, de 360 a 180 dias atrás, e um dia exato tirado de uma transação devolvida.",
+      "expected": [
+        "200 em todas as chamadas, corpo conforme o OpenAPI",
+        "cada consulta com filtro devolve pelo menos 1 transação; lista vazia reprova ('No transactions returned')",
+        "uma transação sorteada da resposta tem transactionDateTime dentro do intervalo pedido",
+        "toda transação que apareceu na consulta de 360 dias e cai no intervalo filtrado tem que aparecer, idêntica, na consulta filtrada",
+        "a consulta de um único dia devolve as transações daquele dia"
+      ],
+      "category": "produto",
+      "mixed": false,
+      "needsData": "Primeira conta da lista com pelo menos 1 transação nos últimos 180 dias e pelo menos 1 entre 180 e 360 dias atrás. Datas relativas à data da rodada. Para a comparação entre consultas fechar, o total em 360 dias deve caber numa página (ou a ordenação deve ser estável) e o mesmo registro deve sair idêntico em chamadas diferentes.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-180&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D-180",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=<dia de uma transação>&toBookingDate=<mesmo dia>"
+      ],
+      "note": "Cenário de produto puro: só o filtro por data e a consistência do `data`. O nome original fala em 'max date of a payment', mas o teste é de transações de conta."
+    },
+    {
+      "module": "accounts_api_core_consents_v3_test-module_v2-5-1",
+      "description": "Roteiro feliz do plano FVP: consentimento com todas as permissões, todos os recursos de Contas (inclusive transactions-current e reserved-balances) e, no fim, revogação do consentimento.",
+      "expected": [
+        "200 e corpo conforme o OpenAPI em todos os recursos",
+        "reserved-balances: 200 se o endpoint estiver registrado, 404 se não estiver",
+        "DELETE do consentimento: 204"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "A mesma massa do cenário core: cliente com pelo menos 1 conta, a primeira com identificação, saldos, limites e transações; se a instituição oferece saldos reservados, a rota tem que responder para essa conta.",
+      "testPlans": [
+        "fvp-customer-data-happy-path_open_test-plan_v3"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/balances",
+        "GET /accounts/{accountId}/transactions",
+        "GET /accounts/{accountId}/transactions-current",
+        "GET /accounts/{accountId}/overdraft-limits",
+        "GET /accounts/{accountId}/reserved-balances"
+      ],
+      "note": "Está só no plano FVP (fvp-customer-data-happy-path_open_test-plan_v3), não no plano de certificação de Contas. O `data` é do produto; criação e revogação do consentimento são da camada de segurança."
+    },
+    {
+      "module": "accounts_api_core_test-module_v2-4",
+      "description": "Estrutura de todos os recursos de Contas: lista, identificação, saldos, transações e limites, cada um validado contra o OpenAPI da versão.",
+      "expected": [
+        "200 em todas as chamadas",
+        "corpo de cada recurso conforme o OpenAPI (campos obrigatórios, tipos, enums, formatos)",
+        "cabeçalho x-v igual à versão do plano em cada resposta (2.5.1 no plano vigente)",
+        "self link de cada resposta responde 200"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta. A primeira conta da lista precisa ter identificação completa, saldos, limites de cheque especial (o objeto pode vir com campos nulos, se o contrato permitir) e, de preferência, transações nos últimos 360 dias para exercitar o esquema de transação.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/balances",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D",
+        "GET /accounts/{accountId}/overdraft-limits"
+      ],
+      "note": "O que importa é o `data` dos cinco recursos, que é do produto. É misto porque o módulo também reprova por x-v ausente ou errado e por links/meta fora do esquema, que são do gateway. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_core_test-module_v2-5-1",
+      "description": "Estrutura de todos os recursos de Contas: lista, identificação, saldos, transações e limites, cada um validado contra o OpenAPI da versão.",
+      "expected": [
+        "200 em todas as chamadas",
+        "corpo de cada recurso conforme o OpenAPI (campos obrigatórios, tipos, enums, formatos)",
+        "cabeçalho x-v igual à versão do plano em cada resposta (2.5.1 no plano vigente)",
+        "self link de cada resposta responde 200"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta. A primeira conta da lista precisa ter identificação completa, saldos, limites de cheque especial (o objeto pode vir com campos nulos, se o contrato permitir) e, de preferência, transações nos últimos 360 dias para exercitar o esquema de transação.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/balances",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-360&toBookingDate=D",
+        "GET /accounts/{accountId}/overdraft-limits"
+      ],
+      "note": "O que importa é o `data` dos cinco recursos, que é do produto. É misto porque o módulo também reprova por x-v ausente ou errado e por links/meta fora do esquema, que são do gateway."
+    },
+    {
+      "module": "accounts_api_current-transactions_test-module_v2-4",
+      "description": "Transações recentes (transactions-current): sem filtro, com os últimos 7 dias, com período futuro (D+50 a D+150, só a partir da v2-5) e com período inválido, que deve dar 422.",
+      "expected": [
+        "sem filtro: 200; toda transação devolvida tem a data de hoje (lista vazia é aceita)",
+        "últimos 7 dias: 200; nenhuma transação com mais de 7 dias; ordenadas da mais nova para a mais antiga (v2-5-1); a lista NÃO pode vir vazia, senão o módulo falha em 'Full Range data response cannot be empty'",
+        "D+50 a D+150 (v2-5 em diante): 200; só transações dentro do intervalo, da mais nova para a mais antiga; lista vazia é aceita",
+        "D-30 a D-20 (fora do período permitido): 422 com corpo de erro conforme o OpenAPI",
+        "x-v, Date e x-fapi-interaction-id presentes nas respostas; content-type JSON"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Primeira conta da lista com pelo menos 1 transação nos últimos 7 dias (o ideal: 1 de hoje e algumas de dias anteriores, para exercitar a ordenação). Opcional: lançamentos futuros entre D+50 e D+150. A massa precisa ser relativa à data da rodada, não fixa.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/transactions-current",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-6&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D+50&toBookingDate=D+150",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-30&toBookingDate=D-20"
+      ],
+      "note": "Filtro por período, ordenação e o 422 de período inválido são regra de negócio do produto. É misto pelos cabeçalhos (gateway). Decisão a confirmar: se a validação do período máximo de transactions-current ficar no gateway, o 422 passa a ser dele. Na v2-4 o terceiro período era D-5 em vez de D+50 a D+150. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_current-transactions_test-module_v2-5-1",
+      "description": "Transações recentes (transactions-current): sem filtro, com os últimos 7 dias, com período futuro (D+50 a D+150, só a partir da v2-5) e com período inválido, que deve dar 422.",
+      "expected": [
+        "sem filtro: 200; toda transação devolvida tem a data de hoje (lista vazia é aceita)",
+        "últimos 7 dias: 200; nenhuma transação com mais de 7 dias; ordenadas da mais nova para a mais antiga (v2-5-1); a lista NÃO pode vir vazia, senão o módulo falha em 'Full Range data response cannot be empty'",
+        "D+50 a D+150 (v2-5 em diante): 200; só transações dentro do intervalo, da mais nova para a mais antiga; lista vazia é aceita",
+        "D-30 a D-20 (fora do período permitido): 422 com corpo de erro conforme o OpenAPI",
+        "x-v, Date e x-fapi-interaction-id presentes nas respostas; content-type JSON"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Primeira conta da lista com pelo menos 1 transação nos últimos 7 dias (o ideal: 1 de hoje e algumas de dias anteriores, para exercitar a ordenação). Opcional: lançamentos futuros entre D+50 e D+150. A massa precisa ser relativa à data da rodada, não fixa.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/transactions-current",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-6&toBookingDate=D",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D+50&toBookingDate=D+150",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-30&toBookingDate=D-20"
+      ],
+      "note": "Filtro por período, ordenação e o 422 de período inválido são regra de negócio do produto. É misto pelos cabeçalhos (gateway). Decisão a confirmar: se a validação do período máximo de transactions-current ficar no gateway, o 422 passa a ser dele. Na v2-4 o terceiro período era D-5 em vez de D+50 a D+150."
+    },
+    {
+      "module": "accounts_api_max-page-size_test-module_v2-4",
+      "description": "Paginação no tamanho máximo: pede transações com page-size=1000, confere que a página 1 vem cheia e que o link next leva a uma página 2 com pelo menos 1 registro.",
+      "expected": [
+        "página 1: 200; o número de registros em data é igual ao page-size que aparece no links.self; links.self indica page=1",
+        "se o limite operacional do produto for menor que 1000, a resposta usa o limite do produto e o links.self tem que mostrar esse valor (entre 25 e 1000)",
+        "links.next presente; a chamada ao next devolve 200, page=2 no self e pelo menos 1 registro"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Primeira conta da lista com (tamanho máximo de página do produto + 1) transações nos últimos 360 dias. Com o máximo padrão de 1000, são 1001 transações; com limite operacional de 50, são 51.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/transactions?page-size=1000&fromBookingDate=D-360&toBookingDate=D",
+        "GET <links.next da resposta anterior>"
+      ],
+      "note": "Apesar de o resumo original falar em 'accounts list', o código pagina /transactions. Quem pagina é o produto; quem escreve links e meta é o gateway, e o teste só fecha se o gateway puser no self o page-size efetivo que o produto devolveu. Por isso é misto. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_max-page-size_test-module_v2-5-1",
+      "description": "Paginação no tamanho máximo: pede transações com page-size=1000, confere que a página 1 vem cheia e que o link next leva a uma página 2 com pelo menos 1 registro.",
+      "expected": [
+        "página 1: 200; o número de registros em data é igual ao page-size que aparece no links.self; links.self indica page=1",
+        "se o limite operacional do produto for menor que 1000, a resposta usa o limite do produto e o links.self tem que mostrar esse valor (entre 25 e 1000)",
+        "links.next presente; a chamada ao next devolve 200, page=2 no self e pelo menos 1 registro"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Primeira conta da lista com (tamanho máximo de página do produto + 1) transações nos últimos 360 dias. Com o máximo padrão de 1000, são 1001 transações; com limite operacional de 50, são 51.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/transactions?page-size=1000&fromBookingDate=D-360&toBookingDate=D",
+        "GET <links.next da resposta anterior>"
+      ],
+      "note": "Apesar de o resumo original falar em 'accounts list', o código pagina /transactions. Quem pagina é o produto; quem escreve links e meta é o gateway, e o teste só fecha se o gateway puser no self o page-size efetivo que o produto devolveu. Por isso é misto."
+    },
+    {
+      "module": "accounts_api_multiple-consents_test-module_v2-4",
+      "description": "Conta conjunta com múltipla alçada: enquanto falta aprovação, a conta não aparece e o saldo dá 403; depois de aprovada, aparece.",
+      "expected": [
+        "Resources: recurso de conta em AWAITING_AUTHORIZATION",
+        "GET /accounts: 200 com lista vazia",
+        "balances: 403 com errors.code = STATUS_RESOURCE_AWAITING_AUTHORIZATION",
+        "depois da aprovação (consulta por até 5 minutos): recurso AVAILABLE e conta presente na lista"
+      ],
+      "category": "seguranca",
+      "mixed": true,
+      "needsData": "Conta conjunta (CPF e CNPJ específicos na configuração) que exige aprovação de mais de um titular. Se a instituição não tem esse produto, os campos ficam vazios e o módulo termina em aviso.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /resources (API Resources)",
+        "GET /accounts",
+        "GET /accounts/{accountId}/balances"
+      ],
+      "note": "O estado 'aguardando autorização' é do consentimento, não do produto. Legado (v2-4). Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_negative_test-module_v2-4",
+      "description": "Módulo legado de 'tratamento de erros' que, no código atual, só chama a lista de contas e os limites e espera 200.",
+      "expected": [
+        "200 nas chamadas, corpo conforme o OpenAPI"
+      ],
+      "category": "produto",
+      "mixed": false,
+      "needsData": "Cliente com pelo menos 1 conta.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts"
+      ],
+      "note": "Legado (v2-4). Não acrescenta nada ao cenário core. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_operational-limits_test-module_v2-4",
+      "description": "Limites operacionais: repete as chamadas de Contas no volume mínimo que a transmissora deve aguentar e, no fim, pagina transactions-current com page-size=25.",
+      "expected": [
+        "200 em todas as chamadas, sem 429",
+        "transações dos últimos 6 dias: pelo menos 20 registros em data",
+        "transactions-current com page-size=25: página 1 com exatamente 25 registros, links.next presente, página 2 com registros",
+        "se houver segunda conta configurada (second_account_id), o roteiro inteiro se repete nela"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Conta ativa informada na configuração do teste (first_account_id) com pelo menos 26 transações nos últimos 6 dias, visíveis em /transactions e em /transactions-current. Opcional: uma segunda conta (second_account_id) com a mesma massa. CPF/CNPJ dedicados ao teste de limites operacionais.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts/{accountId} (8 vezes)",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-6&toBookingDate=D (8 vezes)",
+        "GET /accounts/{accountId}/balances (420 vezes)",
+        "GET /accounts/{accountId}/overdraft-limits (420 vezes)",
+        "GET /accounts/{accountId}/transactions-current (239 vezes)",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-6&toBookingDate=D&page-size=25",
+        "GET <links.next da resposta anterior, com page-size=25>"
+      ],
+      "note": "A parte final é a paginação de transactions-current, que é do produto, e o volume também prova que o produto aguenta a carga. Mas limite de tráfego, refresh token e client dedicado são das camadas de fora, então é misto. Aqui a conta NÃO é a primeira da lista: é a informada na configuração do teste. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_operational-limits_test-module_v2-5-1",
+      "description": "Limites operacionais: repete as chamadas de Contas no volume mínimo que a transmissora deve aguentar e, no fim, pagina transactions-current com page-size=25.",
+      "expected": [
+        "200 em todas as chamadas, sem 429",
+        "transações dos últimos 6 dias: pelo menos 20 registros em data",
+        "transactions-current com page-size=25: página 1 com exatamente 25 registros, links.next presente, página 2 com registros",
+        "se houver segunda conta configurada (second_account_id), o roteiro inteiro se repete nela"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Conta ativa informada na configuração do teste (first_account_id) com pelo menos 26 transações nos últimos 6 dias, visíveis em /transactions e em /transactions-current. Opcional: uma segunda conta (second_account_id) com a mesma massa. CPF/CNPJ dedicados ao teste de limites operacionais.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts/{accountId} (8 vezes)",
+        "GET /accounts/{accountId}/transactions?fromBookingDate=D-6&toBookingDate=D (8 vezes)",
+        "GET /accounts/{accountId}/balances (420 vezes)",
+        "GET /accounts/{accountId}/overdraft-limits (420 vezes)",
+        "GET /accounts/{accountId}/transactions-current (239 vezes)",
+        "GET /accounts/{accountId}/transactions-current?fromBookingDate=D-6&toBookingDate=D&page-size=25",
+        "GET <links.next da resposta anterior, com page-size=25>"
+      ],
+      "note": "A parte final é a paginação de transactions-current, que é do produto, e o volume também prova que o produto aguenta a carga. Mas limite de tráfego, refresh token e client dedicado são das camadas de fora, então é misto. Aqui a conta NÃO é a primeira da lista: é a informada na configuração do teste."
+    },
+    {
+      "module": "accounts_api_page-size_test-module_v2-4",
+      "description": "Lista de contas com page-size=1000: a resposta tem que ser 200 e seguir as regras de paginação do contrato.",
+      "expected": [
+        "200 nas duas chamadas",
+        "corpo conforme o OpenAPI, incluindo links e meta coerentes com a paginação"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta. Não exige volume.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts?page-size=1000"
+      ],
+      "note": "O produto precisa aceitar page-size=1000 e devolver a lista (com o limite dele, se menor). A coerência de links/meta é do gateway, por isso misto. Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "accounts_api_page-size_test-module_v2-5-1",
+      "description": "Lista de contas com page-size=1000: a resposta tem que ser 200 e seguir as regras de paginação do contrato.",
+      "expected": [
+        "200 nas duas chamadas",
+        "corpo conforme o OpenAPI, incluindo links e meta coerentes com a paginação"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta. Não exige volume.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts?page-size=1000"
+      ],
+      "note": "O produto precisa aceitar page-size=1000 e devolver a lista (com o limite dele, se menor). A coerência de links/meta é do gateway, por isso misto."
+    },
+    {
+      "module": "accounts_api_reserved_balances_false_test-module_v2-5-1",
+      "description": "Saldos reservados de uma conta com hasReservedBalance=false: 200 com lista vazia.",
+      "expected": [
+        "balances de alguma conta com hasReservedBalance=false; se nenhuma tiver, o módulo falha",
+        "reserved-balances: 200, data vazio e meta.totalRecords igual a 0",
+        "x-v 2.5.1 nas respostas"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente (CPF próprio deste cenário, campo brazilCpfReservedBalancesFalse) com pelo menos 1 conta cujo saldo traga hasReservedBalance=false e sem saldos reservados.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/balances (para cada conta, até achar hasReservedBalance=false)",
+        "GET /accounts/{accountId}/reserved-balances"
+      ],
+      "note": "Lista vazia com 200 (e não 404) é comportamento do produto. Misto pelos mesmos motivos do cenário de saldos reservados com dado. Usa um CPF diferente dos outros cenários."
+    },
+    {
+      "module": "accounts_api_reserved_balances_not_found_v2-5-1",
+      "description": "Instituição que não oferece saldos reservados: reserved-balances tem que dar 404 para todas as contas.",
+      "expected": [
+        "lista de contas: 200",
+        "reserved-balances de cada conta: 404 com corpo de erro conforme o OpenAPI"
+      ],
+      "category": "gateway",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta (o módulo percorre todas). O produto não expõe a rota reserved-balances.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/reserved-balances (para cada conta)"
+      ],
+      "note": "Rota inexistente é roteamento: o 404 com corpo de erro padronizado sai do gateway. É misto porque a lista de contas vem do produto. Só roda um dos dois: este ou os cenários de saldos reservados com a oferta ligada."
+    },
+    {
+      "module": "accounts_api_reserved_balances_operations_limits_v2-5-1",
+      "description": "Limite operacional de reserved-balances: 420 chamadas seguidas na conta que tem saldo reservado.",
+      "expected": [
+        "200 nas 420 chamadas, sem 429",
+        "corpo conforme o OpenAPI na primeira"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente de limites operacionais (CPF/CNPJ dedicados) com pelo menos 1 conta com hasReservedBalance=true. Se não houver, o módulo é pulado.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/balances (para cada conta, até achar hasReservedBalance=true)",
+        "GET /accounts/{accountId}/reserved-balances (420 vezes)"
+      ],
+      "note": "Prova que o produto aguenta o volume no endpoint novo; o controle de tráfego em si é das camadas de fora."
+    },
+    {
+      "module": "accounts_api_reserved_balances_test-module_v2-5-1",
+      "description": "Saldos reservados (reserved-balances) de uma conta com hasReservedBalance=true: 200 com lista não vazia.",
+      "expected": [
+        "balances de alguma conta com hasReservedBalance=true; se nenhuma tiver, o módulo falha",
+        "reserved-balances: 200, corpo conforme o OpenAPI, pelo menos 1 item em data e meta.totalRecords maior que 0",
+        "x-v 2.5.1 nas respostas"
+      ],
+      "category": "produto",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta cujo saldo traga hasReservedBalance=true e com pelo menos 1 saldo reservado cadastrado.",
+      "testPlans": [
+        "accounts_test-plan_v2-5-1"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}/balances (para cada conta, até achar hasReservedBalance=true)",
+        "GET /accounts/{accountId}/reserved-balances"
+      ],
+      "note": "O conteúdo é do produto. É misto porque depende do registro do endpoint no diretório e porque meta.totalRecords e x-v saem do gateway (o produto precisa informar o total)."
+    },
+    {
+      "module": "accounts_api_resources_test-module_v2-4",
+      "description": "Coerência com a API Resources: as contas devolvidas por GET /accounts têm que ser exatamente os recursos AVAILABLE em GET /resources.",
+      "expected": [
+        "as duas chamadas com 200",
+        "os accountId da lista de contas batem com os resourceId de tipo conta e status AVAILABLE"
+      ],
+      "category": "seguranca",
+      "mixed": true,
+      "needsData": "Cliente com pelo menos 1 conta, com os mesmos identificadores registrados como recurso do consentimento.",
+      "testPlans": [],
+      "endpoints": [
+        "GET /accounts",
+        "GET /resources (API Resources, fora da família)"
+      ],
+      "note": "A API Resources e o vínculo consentimento-recurso são da plataforma, não do produto; o produto só precisa devolver identificadores estáveis. Legado (v2-4). Não aparece em nenhum plano de teste publicado neste commit (módulo legado ou órfão)."
+    },
+    {
+      "module": "fvp-accounts_api_core_consents_all_permissions_v3-3_test-module_v2-5-1",
+      "description": "Roteiro FVP centrado no consentimento: cria com todas as permissões e sem data de validade, confere o consentimento antes e depois da autorização, chama os recursos de Contas e revoga.",
+      "expected": [
+        "GET do consentimento: AWAITING_AUTHORISATION e depois AUTHORISED, com as permissões de crédito, investimentos e câmbio e sem data de validade",
+        "recursos de Contas: 200 e corpo conforme o OpenAPI",
+        "DELETE do consentimento: 204"
+      ],
+      "category": "seguranca",
+      "mixed": true,
+      "needsData": "A mesma massa do cenário core.",
+      "testPlans": [
+        "fvp-customer-data-happy-path_open_test-plan_v3"
+      ],
+      "endpoints": [
+        "GET /accounts",
+        "GET /accounts/{accountId}",
+        "GET /accounts/{accountId}/balances",
+        "GET /accounts/{accountId}/transactions",
+        "GET /accounts/{accountId}/overdraft-limits"
+      ],
+      "note": "O que este módulo tem de próprio é a validação do consentimento (permissões e prazo), que é da camada de segurança. A parte de Contas repete o core. Está só no plano FVP."
+    }
+  ]
+}
